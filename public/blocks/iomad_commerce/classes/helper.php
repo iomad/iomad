@@ -1327,11 +1327,15 @@ class helper {
      * @return void
      */
     public static function update_user($user, $companyid) {
+        global $DB;
+
+        // Get the user record as we need to use that for checking preferences instead.
+        $userrec = $DB->get_record('user', ['id' => $user->id]);
 
         // Check if this has been disabled to stop looping.
-        $blocked = get_user_preferences('block_iomad_commerce_dont_sync', false, $user);
+        $blocked = get_user_preferences('block_iomad_commerce_dont_sync', false, $userrec);
         if ($blocked) {
-            set_user_preferences(['block_iomad_commerce_dont_sync' => false], $user);
+            unset_user_preference(['block_iomad_commerce_dont_sync' => false], $userrec);
             return;
         }
 
