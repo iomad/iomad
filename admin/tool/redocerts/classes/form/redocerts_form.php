@@ -159,7 +159,7 @@ class redocerts_form extends moodleform {
         if (!empty($data['userid'])) {
             if (!is_int($data['userid'])) {
                 $errors['userid'] = get_string('invalidnum', 'error');
-            } else if (!DB->record_exists('user', ['id' => $data['userid']])) {
+            } else if (!$DB->record_exists('user', ['id' => $data['userid']])) {
                 $errors['userid'] = get_string('invaliduserid', 'error');
             }
         }
