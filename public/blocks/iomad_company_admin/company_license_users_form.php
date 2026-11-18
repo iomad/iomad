@@ -167,7 +167,11 @@ if (iomad::has_capability('block/iomad_company_admin:edit_all_departments', $com
         $departmentsql = "AND (
              departmentid IS NULL
              OR departmentid {$insql}
-         )";
+        ) AND NOT (
+            cl.allocation = 1
+            AND cl.used = 1
+            AND cl.instant = 1
+        )";
     }
 
     // Get the licenses.
