@@ -220,6 +220,10 @@ if (!iomad::has_capability('block/iomad_company_admin:edit_licenses', $companyco
     $departmentsql = "AND (
             cl.departmentid IS NULL
             OR cl.departmentid {$insql}
+        ) AND NOT (
+            cl.allocation = 1
+            AND cl.used = 1
+            AND cl.instant = 1
         )";
 }
 
