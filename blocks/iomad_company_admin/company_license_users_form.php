@@ -168,9 +168,9 @@ if (iomad::has_capability('block/iomad_company_admin:edit_all_departments', $com
              departmentid IS NULL
              OR departmentid {$insql}
         ) AND NOT (
-            cl.allocation = 1
-            AND cl.used = 1
-            AND cl.instant = 1
+            allocation = 1
+            AND used = 1
+            AND instant = 1
         )";
     }
 
