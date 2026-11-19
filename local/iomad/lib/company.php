@@ -163,7 +163,7 @@ class company {
      *
      **/
     public function get_name(): string {
-        return $this->companyrecord->name;
+        return format_string($this->companyrecord->name);
     }
 
     /**
