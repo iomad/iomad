@@ -922,7 +922,7 @@ class helper {
         // Check if this has been disabled to stop looping.
         $blocked = get_user_preferences('block_iomad_commerce_dont_sync', false, $userrec);
         if ($blocked) {
-            unset_user_preference(['block_iomad_commerce_dont_sync' => false], $userrec);
+            unset_user_preference('block_iomad_commerce_dont_sync', $userrec);
             return;
         }
 
