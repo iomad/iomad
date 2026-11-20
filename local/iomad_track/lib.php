@@ -44,7 +44,7 @@ function local_iomad_track_pluginfile($course, $birecord_or_cm, $context, $filea
     }
 
     // File area has to be issue.
-    if ($filearea !== 'certificate_issue') {
+    if ($filearea !== 'issue') {
         send_file_not_found();
     }
 
