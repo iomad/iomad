@@ -54,7 +54,7 @@ class restrict_email_template extends external_api {
             'companyid' => new external_value(PARAM_INT, 'Company ID'),
             'page' => new external_value(PARAM_INT, 'Current page of listing'),
             'perpage' => new external_value(PARAM_INT, 'How many are on the page'),
-            'lang' => new external_value(PARAM_ALPHA, 'Language code'),
+            'lang' => new external_value(PARAM_LANG, 'Language code'),
         ]);
     }
 
