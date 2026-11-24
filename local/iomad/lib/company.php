@@ -4502,6 +4502,10 @@ class company {
         $extrafields = [];
         if (!empty($CFG->iomad_report_fields)) {
             foreach (explode(',', $CFG->iomad_report_fields) as $extrafield) {
+                // Ensure value is in lowercase.
+                $extrafield = strtolower($extrafield);
+
+                // Process them.
                 $extrafields[$extrafield] = (object) [];
                 $extrafields[$extrafield]->name = $extrafield;
                 if (strpos($extrafield, 'profile_field') !== false) {
