@@ -655,7 +655,7 @@ class user_table extends table_sql {
     public function other_cols($column, $row) {
         global $DB;
 
-        if (isset($row->$column) && ($column === 'email' || $column === 'idnumber') &&
+        if (isset($row->$column) && ($column === 'email' || $column === 'uidnumber') &&
                 (!$this->is_downloading() || $this->export_class_instance()->supports_html())) {
             // Columns email and idnumber may potentially contain malicious characters, escape them by default.
             // This function will not be executed if the child class implements col_email() or col_idnumber().
@@ -745,6 +745,8 @@ class user_table extends table_sql {
                             return $gradestring;
                         }
                     }
+                } else {
+                    return s($row->$column);
                 }
             }
         }

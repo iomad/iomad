@@ -5193,27 +5193,32 @@ class company {
                                             string &$selectsql,
                                             string &$fromsql,
                                             array &$sqlparams) {
-        global $CFG, $DB;
+        global $DB;
 
         // Set some defaults.
         $extrafields = [];
-        if (!empty($CFG->iomad_report_fields)) {
+        if (!empty(get_config('local_iomad', 'report_fields'))) {
             foreach (explode(',', get_config('local_iomad', 'report_fields')) as $extrafield) {
                 $extrafields[$extrafield] = (object) [];
                 $extrafields[$extrafield]->name = $extrafield;
                 if (strpos($extrafield, 'profile_field') !== false) {
 
                     // Its an optional profile field.
-                    $profilefield = $DB->get_record(
+                    if ($profilefield = $DB->get_record(
                         'user_info_field',
                         ['shortname' => trim(str_replace('profile_field_', '', $extrafield))]
-                    );
-                    if ($profilefield->categoryid == $this->companyrecord->profileid ||
-                        !$DB->get_record('company', ['profileid' => $profilefield->categoryid])) {
-                        $extrafields[$extrafield]->title = $profilefield->name;
-                        $extrafields[$extrafield]->fieldid = $profilefield->id;
-                    } else {
-                        unset($extrafields[$extrafield]);
+                    )) {
+                        if ($profilefield->categoryid == $this->companyrecord->profilecategoryid ||
+                            !$DB->get_record(
+                                'local_iomad_companies',
+                                ['profilecategoryid' => $profilefield->categoryid]
+                            )
+                        ) {
+                            $extrafields[$extrafield]->title = $profilefield->name;
+                            $extrafields[$extrafield]->fieldid = $profilefield->id;
+                        } else {
+                            unset($extrafields[$extrafield]);
+                        }
                     }
                 } else {
                     $extrafields[$extrafield]->title = get_string($extrafield);
