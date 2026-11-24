@@ -532,7 +532,7 @@ if (!$bycourse) {
     foreach ($headers as $header) {
         $cell = new html_table_cell($header);
         $cell->header = true;
-        $cell->style ='writing-mode: horizontal-tb !important; align-content: end';
+        $cell->style ='writing-mode: horizontal-tb; align-content: end';
         $userheaders[] = $cell;
     }
     $headers = $userheaders;
@@ -558,7 +558,7 @@ if (!$bycourse) {
                 )
             );
             $cell->header = true;
-            $cell->style = 'writing-mode: vertical-lr !important;align-content: baseline;';
+            $cell->style = 'writing-mode: vertical-lr;align-content: baseline;';
             $headers[] = $cell;
             $columns[] = "c" . $courseid . "coursename";
         } else {
