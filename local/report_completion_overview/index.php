@@ -528,14 +528,18 @@ if (!$bycourse) {
 
     // Save the user field columns and headers for later.
     $usercolumns = $columns;
-    $userheaders = [];
-    foreach ($headers as $header) {
-        $cell = new html_table_cell($header);
-        $cell->header = true;
-        $cell->style ='writing-mode: horizontal-tb; align-content: end';
-        $userheaders[] = $cell;
+
+    // Only change the current headers to cells if we are not downloading.
+    if (!$download) {
+        $userheaders = [];
+        foreach ($headers as $header) {
+            $cell = new html_table_cell($header);
+            $cell->header = true;
+            $cell->style ='writing-mode: horizontal-tb; align-content: end';
+            $userheaders[] = $cell;
+        }
+        $headers = $userheaders;
     }
-    $headers = $userheaders;
 
     // Add in the courses.
     foreach ($courses as $courseid => $junk) {
