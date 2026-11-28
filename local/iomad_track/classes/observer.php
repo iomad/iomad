@@ -632,7 +632,7 @@ class observer {
                 $companies = $DB->get_records_sql(
                     "SELECT DISTINCT c.id
                      FROM {company} c
-                     FROM {company_users} cu
+                     JOIN {company_users} cu
                      ON (
                          c.id = cu.companyid
                      )
