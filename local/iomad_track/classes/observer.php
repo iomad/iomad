@@ -283,6 +283,11 @@ class observer {
                         $DB->update_record('course_completions', $comprec);
                     }
                     // Update the track record.
+                    // If this record already holds this completion (repeated event), never lower its score.
+                    $wasalreadycompleted = !empty($trackrec->timecompleted);
+                    if ($wasalreadycompleted) {
+                        $finalscore = max((float) $trackrec->finalscore, (float) $finalscore);
+                    }
                     $trackrec->timecompleted = $comprec->timecompleted;
                     $trackrec->finalscore = $finalscore;
                     $trackrec->modifiedtime = $timestamp;
@@ -293,6 +298,10 @@ class observer {
                     }
                     $trackrec->modifiedtime = time();
                     $DB->update_record('local_iomad_track', $trackrec);
+
+                    if ($wasalreadycompleted) {
+                        continue;
+                    }
 
                     // Fire the ad-hoc task to generate the certificate.
                     // Slower but avoids race conditions with course activity restictions that
