@@ -129,8 +129,10 @@ class auth extends \auth_plugin_base {
         // IOMAD
         $companyid = \iomad::get_my_companyid(\context_system::instance(), false);
         $postfix = '';
-        if (!empty($companyid)) {
+        if ($companyid > 0) {
             $postfix = "_$companyid";
+        } else {
+            $companyid = 0;
         }
         $this->postfix = $postfix;
 
@@ -152,7 +154,7 @@ class auth extends \auth_plugin_base {
         $fullconfig = (array) get_config('auth_iomadsaml2');
         $myconfig = array_merge($this->defaults, $fullconfig );
         // Do we have anything company specific?
-        if (!empty($companyid)) {
+        if ($companyid > 0) {
             foreach ($this->defaults as $defaultidetifier => $ignore) {
                 if (!empty($fullconfig[$defaultidetifier . $postfix])) {
                     $myconfig[$defaultidetifier] = $fullconfig[$defaultidetifier . $postfix];
