@@ -64,6 +64,7 @@ use core\notification;
 use course_enrolment_manager;
 use local_iomad\custom_context\context_company;
 use local_iomad\task\enroleducatortask;
+use local_iomad\task\importusertask;
 use local_iomadcustompage\event\iomadcustompage_deleted;
 use moodle_url;
 
@@ -1528,7 +1529,7 @@ class company {
         // Are we importing their completion data too?
         if ($import) {
             // Create an adhoctask to set up these roles once cron runs again.
-            $importtask = new \local_iomad_track\task\importusertask();
+            $importtask = new importusertask();
             $importtask->set_custom_data(['companyid' => $this->id, 'userid' => $userid]);
 
             // Queue the task.
