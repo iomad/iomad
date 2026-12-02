@@ -130,6 +130,9 @@ class auth extends \auth_plugin_base {
         // IOMAD.
         $this->postfix = iomad::get_company_postfix();
         $companyid = iomad::get_my_companyid(context_system::instance(), false);
+        if ($companyid < 0) {
+            $companyid = 0;
+        }
 
         // Add username field to the list of data mapping to be able to update it on user creation if required.
         if (!in_array('username', $this->userfields)) {
