@@ -62,23 +62,13 @@
     background-color: #fff;
 }
 #page-local-report_completion_overview-index th.header {
-    writing-mode: vertical-lr;
     position: sticky;
     top:0;
     background-color: #fff;
-    align-content: baseline;
-
 }
 
 #page-local-report_completion_overview-index .displayflex form {
     display: ruby-text;
-}
-
-#page-local-report_completion_overview-index #region-main > div > div.table-responsive > table > thead > tr > th.header.c0,
-#page-local-report_completion_overview-index #region-main > div > div.table-responsive > table.overviewbyuser > thead > tr > th.header.c1,
-#page-local-report_completion_overview-index #region-main > div > div.table-responsive > table.overviewbyuser > thead > tr > th.header.c2 {
-    writing-mode: horizontal-tb !important;
-    align-content: end;
 }
 
 .iomadcoursesearchform .icons-collapse-expand.collapsed .expanded-icon,

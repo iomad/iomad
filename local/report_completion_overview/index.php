@@ -523,23 +523,43 @@ if (!$bycourse) {
 }
 
 if (!$bycourse) {
+    // Do we have any additional reporting fields?
+    $company->add_company_extrafields($headers, $columns, $selectsql, $fromsql, $sqlparams);
+
+    // Save the user field columns and headers for later.
+    $usercolumns = $columns;
+    $userheaders = [];
+    foreach ($headers as $header) {
+        $cell = new html_table_cell($header);
+        $cell->header = true;
+        $cell->style ='writing-mode: horizontal-tb; align-content: end';
+        $userheaders[] = $cell;
+    }
+    $headers = $userheaders;
+
+    // Add in the courses.
     foreach ($courses as $courseid => $junk) {
         if (empty($allcompanycourses[$courseid])) {
             continue;
         }
         if (!$download) {
-            $headers[] = html_writer::tag(
-                'a',
-                format_string($allcompanycourses[$courseid]),
-                [
-                    'href' => new moodle_url(
-                        $CFG->wwwroot . '/local/report_completion/index.php',
-                        [
-                            'courseid' => $courseid,
-                        ]
-                    ),
-                ]
+            $cell = new html_table_cell(
+                html_writer::tag(
+                    'a',
+                    format_string($allcompanycourses[$courseid]),
+                    [
+                        'href' => new moodle_url(
+                            $CFG->wwwroot . '/local/report_completion/index.php',
+                            [
+                                'courseid' => $courseid,
+                            ]
+                        ),
+                    ]
+                )
             );
+            $cell->header = true;
+            $cell->style = 'writing-mode: vertical-lr;align-content: baseline;';
+            $headers[] = $cell;
             $columns[] = "c" . $courseid . "coursename";
         } else {
             $headers[] = get_string('coursestatus', 'local_report_completion_overview', $allcompanycourses[$courseid]);
@@ -555,11 +575,6 @@ if (!$bycourse) {
 // Finish setting up the SQL parameters.
 $sqlparams['companyid'] = $companyid;
 $sqlparams = $sqlparams + $searchinfo->searchparams;
-
-// Do we have any additional reporting fields?
-if (!$bycourse) {
-    $company->add_company_extrafields($headers, $columns, $selectsql, $fromsql, $sqlparams);
-}
 
 // Deal with initial sort.
 $ifirstsort = "";
@@ -805,53 +820,62 @@ $warningduration = iomad::get_config('local_report_completion_overview', 'warnin
 // Is the display by user or by course?
 if (!$bycourse) {
     foreach ($userlist as $user) {
-        if (!$download) {
-            $row = [
-                html_writer::tag(
-                    "a",
-                    fullname($user),
-                    [
-                        'href' => new moodle_url(
-                            $CFG->wwwroot . '/local/report_users/userdisplay.php',
+        $row = [];
+        foreach ($usercolumns as $column) {
+            switch ($column) {
+                case 'fullname':
+                    if (!$download) {
+                        $row[] = html_writer::tag(
+                            "a",
+                            fullname($user),
                             [
-                                'userid' => $user->id,
+                                'href' => new moodle_url(
+                                    $CFG->wwwroot . '/local/report_users/userdisplay.php',
+                                    [
+                                        'userid' => $user->id,
+                                    ]
+                                ),
                             ]
-                        ),
-                    ]
-                ),
-            ];
-        } else {
-            $row = [fullname($user)];
-        }
-        $userdepartments = $DB->get_records_sql("SELECT d.name
-                                                 FROM {department} d
-                                                 JOIN {company_users} cu
-                                                 ON d.id = cu.departmentid
-                                                 WHERE cu.userid = :userid
-                                                 AND cu.companyid = :companyid",
-                                                 ['userid' => $user->id, 'companyid' => $companyid]);
-        $departmentinfo = "";
-        $count = count($userdepartments);
-        $current = 1;
-        if ($count > 5 && !$download) {
-            $departmentinfo .= html_writer::start_tag('details') .
-                               html_writer::tag('summary', get_string('show'));
-        }
-        $departmentnames = [];
-        foreach ($userdepartments as $userdepartment) {
-            $departmentnames[] = format_string($userdepartment->name);
-        }
-        if (!$download) {
-            $departmentinfo .= implode(",<br>", $departmentnames);
-        } else {
-            $departmentinfo .= implode(",\n", $departmentnames);
-        }
+                        );
+                    } else {
+                        $row[] = fullname($user);
+                    }
+                    break;
+                case 'department':
+                    $userdepartments = $DB->get_records_sql("SELECT d.name
+                                                            FROM {department} d
+                                                            JOIN {company_users} cu
+                                                            ON d.id = cu.departmentid
+                                                            WHERE cu.userid = :userid
+                                                            AND cu.companyid = :companyid",
+                                                            ['userid' => $user->id, 'companyid' => $companyid]);
+                    $departmentinfo = "";
+                    $count = count($userdepartments);
+                    $current = 1;
+                    if ($count > 5 && !$download) {
+                        $departmentinfo .= html_writer::start_tag('details') .
+                                        html_writer::tag('summary', get_string('show'));
+                    }
+                    $departmentnames = [];
+                    foreach ($userdepartments as $userdepartment) {
+                        $departmentnames[] = format_string($userdepartment->name);
+                    }
+                    if (!$download) {
+                        $departmentinfo .= implode(",<br>", $departmentnames);
+                    } else {
+                        $departmentinfo .= implode(",\n", $departmentnames);
+                    }
 
-        if ($count > 5) {
-            $departmentinfo .= html_writer::end_tag("details");
+                    if ($count > 5) {
+                        $departmentinfo .= html_writer::end_tag("details");
+                    }
+                    $row[] = $departmentinfo;
+                    break;
+                default :
+                    $row[] = s($user->$column);
+                    break;
+            }
         }
-        $row[] = $departmentinfo;
-        $row[] = $user->email;
 
         $runtime = time();
         foreach ($user->coursedetails as $usercourse) {
