@@ -143,7 +143,7 @@ function local_iomad_pluginfile($course, $birecordorcm, $context, $filearea, $ar
   * @return void
   */
 function local_iomad_control_view_profile($user, $course, $usercontext) {
-    if (company::check_can_manage($user->id)) {
-        return core_user::VIEWPROFILE_FORCE_ALLOW;
+    if (!company::check_can_manage($user->id)) {
+        return core_user::VIEWPROFILE_PREVENT;
     }
 }
