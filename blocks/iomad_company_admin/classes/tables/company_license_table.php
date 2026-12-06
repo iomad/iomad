@@ -178,7 +178,8 @@ class company_license_table extends table_sql {
         $licensecourses = $DB->get_records('local_iomad_company_license_courses', ['licenseid' => $row->id]);
 
         // Deal with allocation numbers if a program.
-        if (!empty($row->program)) {
+        if (!count($licensecourses) == 0 &&
+            !empty($row->program)) {
             return $row->used / count($licensecourses);
         } else {
             return $row->used;
