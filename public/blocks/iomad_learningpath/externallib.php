@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+use local_iomad\iomad;
+use local_iomad\custom_context\context_company;
+
 /**
  * Web service declarations
  *
@@ -23,8 +26,6 @@
  */
 
 defined('MOODLE_INTERNAL') || die();
-
-use local_iomad\iomad;
 
 require_once($CFG->libdir . '/externallib.php');
 
@@ -82,9 +83,10 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Check state.
         if (($params['state'] != 0) && ($params['state'] != 1)) {
@@ -152,12 +154,13 @@ class block_iomad_learningpath_external extends external_api {
         $companyid = $company->id;
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Set up the company path object.
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
 
         // Update the path licenseid.
         $companypaths->assign_license_to_plan($pathid, $program);
@@ -242,12 +245,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Add courses.
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
         $companypaths->add_courses($params['pathid'], $params['courseids'], $params['groupid']);
 
         return true;
@@ -301,12 +305,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Remove courses.
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
         $companypaths->remove_courses($params['pathid'], $params['courseids']);
 
         return true;
@@ -368,12 +373,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Get full list of courses.
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
         $courses = $companypaths->get_courselist($params['pathid'], $params['groupid']);
 
         // Just the bits we need.
@@ -462,10 +468,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
+
+        // Create companypaths object.
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
 
         // Find any new ones and add them.
         // Also make a list of courseids for delete phase.
@@ -554,12 +563,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Get full list of prospective courses.
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
 
         // Delete path.
         $companypaths->deletepath($params['pathid']);
@@ -610,12 +620,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Get full list of prospective courses.
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
 
         // Copy path.
         $companypaths->copypath($params['pathid']);
@@ -674,12 +685,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Get lists of users.
-        $companypaths = new block_iomad_learningpath\companypaths($params['companyid'], $context);
+        $companypaths = new local_iomad_learningpath\companypaths($params['companyid'], $systemcontext);
         $users = $companypaths->get_prospective_users($params['pathid'], $params['filter'], $params['profilefieldid']);
 
         return $users;
@@ -730,12 +742,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Add users.
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
         $companypaths->add_users($params['pathid'], $params['userids']);
 
         return true;
@@ -791,12 +804,13 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
         // Get lists of users.
-        $companypaths = new block_iomad_learningpath\companypaths($params['companyid'], $context);
+        $companypaths = new local_iomad_learningpath\companypaths($params['companyid'], $systemcontext);
         $allusers = $companypaths->get_users($params['pathid']);
 
         // Massage list.
@@ -859,11 +873,15 @@ class block_iomad_learningpath_external extends external_api {
         }
 
         // Security.
-        $context = context_system::instance();
-        self::validate_context($context);
-        iomad::require_capability('block/iomad_learningpath:manage', $context, $companyid);
+        $systemcontext = context_system::instance();
+        $companycontext = context_company::instance($company->id);
+        self::validate_context($companycontext);
+        iomad::require_capability('local/iomad_learningpath:manage', $companycontext);
 
-        $companypaths = new block_iomad_learningpath\companypaths($companyid, $context);
+        // Create the companypath object.
+        $companypaths = new local_iomad_learningpath\companypaths($companyid, $systemcontext);
+
+        // Remove the users from the path.
         $companypaths->delete_users($params['pathid'], $params['userids']);
 
         return true;
