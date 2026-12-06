@@ -13385,7 +13385,7 @@ readers do not read off random characters that represent icons */
   --bs-link-hover-color: #0c5699;
   --bs-link-hover-color-rgb: 12, 86, 153;
   --bs-link-hover-decoration: underline;
-  --bs-code-color: #db1a74;
+  --bs-code-color: #af155d;
   --bs-highlight-color: #1d2125;
   --bs-highlight-bg: #fcefdc;
   --bs-border-width: 1px;
@@ -13457,7 +13457,7 @@ readers do not read off random characters that represent icons */
   --bs-link-hover-color: #8cb9e1;
   --bs-link-color-rgb: 111, 167, 217;
   --bs-link-hover-color-rgb: 140, 185, 225;
-  --bs-code-color: #e976ac;
+  --bs-code-color: #f1a3c7;
   --bs-highlight-color: #dee2e6;
   --bs-highlight-bg: #60451f;
   --bs-border-color: #495057;
@@ -37701,6 +37701,39 @@ table .sticky-column {
   background-color: rgba(var(--bs-emphasis-color-rgb), 0.075);
 }
 
+.table-primary {
+  --bs-code-color: #831046;
+}
+
+.table-secondary {
+  --bs-code-color: #831046;
+}
+
+.table-success {
+  --bs-code-color: #831046;
+}
+
+.table-info {
+  --bs-code-color: #831046;
+}
+
+.table-warning {
+  --bs-code-color: #831046;
+}
+
+.table-danger {
+  --bs-code-color: #831046;
+}
+
+.table-light {
+  --bs-code-color: #831046;
+}
+
+:is(.table-striped > tbody > tr:nth-of-type(odd) > *, .table-striped-columns > :not(caption) > tr > :nth-child(even), .table-hover > tbody > tr:hover > *, .table-active, .table-active > *):is(.table-dark, .table-dark *),
+.table > :is(thead, tfoot) :is(.table-dark, .table-dark *) {
+  --bs-code-color: #f8d1e3;
+}
+
 .table-responsive {
   scrollbar-width: thin;
   scrollbar-color: #6a737b #f8f9fa;
@@ -37725,10 +37758,14 @@ table .sticky-column {
 .table-responsive .table {
   margin-bottom: 0;
 }
-.table-responsive .table .visually-hidden,
-.table-responsive .table .accesshide {
+.table-responsive .table .visually-hidden:not(caption),
+.table-responsive .table .accesshide:not(caption) {
   position: relative !important; /* stylelint-disable-line declaration-no-important */
   display: block;
+}
+.table-responsive .table caption.visually-hidden,
+.table-responsive .table caption.accesshide {
+  margin-top: 0 !important; /* stylelint-disable-line declaration-no-important */
 }
 
 /**
@@ -38925,6 +38962,10 @@ body {
 
 .hasstickyfooter .stickyfooter {
   bottom: 0;
+}
+
+html:has(> body.hasstickyfooter) {
+  scroll-padding-bottom: calc(max(80px, 1rem * 3) + 0.5rem);
 }
 
 /* Standard components fixes for sticky footer. */
@@ -40949,6 +40990,8 @@ div.editor_atto_toolbar button .icon {
 .courseindex .courseindex-item.dimmed .courseindex-chevron {
   color: #6a737b;
 }
+.courseindex .courseindex-item.dimmed.pageitem .courseindex-link,
+.courseindex .courseindex-item.dimmed.pageitem .courseindex-chevron,
 .courseindex .courseindex-item.dimmed .pageitem .courseindex-link,
 .courseindex .courseindex-item.dimmed .pageitem .courseindex-chevron {
   color: #fff;

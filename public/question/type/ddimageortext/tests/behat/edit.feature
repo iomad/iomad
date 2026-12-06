@@ -21,10 +21,12 @@ Feature: Test editing a drag and drop onto image questions
       | questioncategory | qtype         | name            | template |
       | Test questions   | ddimageortext | Drag onto image | xsection |
 
-  @javascript
+  @javascript @accessibility
   Scenario: Edit a drag and drop onto image question
-    When I am on the "Drag onto image" "core_question > edit" page logged in as teacher
-    And I set the following fields to these values:
+    Given I am on the "Drag onto image" "core_question > edit" page logged in as teacher
+    And I follow "Draggable items"
+    And the page should meet accessibility standards
+    When I set the following fields to these values:
       | Question name | Edited question name |
     And I press "id_submitbutton"
     Then I should see "Edited question name"
