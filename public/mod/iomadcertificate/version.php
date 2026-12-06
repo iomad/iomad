@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->release  = '5.2.5 (Build: 20261112)';    // Human-friendly version name.
-$plugin->version  = 2025100651;   // The (date) version of this plugin.
+$plugin->version  = 2026120652;   // The (date) version of this plugin.
 $plugin->requires = 2026042000;   // Requires this Moodle version.
 $plugin->component = 'mod_iomadcertificate';
 $plugin->dependencies = ['local_iomad' => 2026010100];

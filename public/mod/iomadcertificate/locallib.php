@@ -1406,3 +1406,96 @@ function iomadcertificate_get_iomadcertificate_filename($iomadcertificate, $cm, 
 
     return $filename;
 }
+
+/**
+ * IOMAD Certificate garbage disposal task.
+ * Revove any certificate issues for users that are
+ * no longer enrolled in the class or have been enrolled in the class
+ * since the certificate was issued.
+ *
+ * @return void
+ */
+function iomadcertificate_cleanup() {
+    global $DB;
+
+    // Get the file storage in case we need it.
+    $fs = get_file_storage();
+
+    // Get all of the available certificates.
+    $certificates = $DB->get_records('iomadcertificate');
+
+    // Process them.
+    foreach ($certificates as $certificate) {
+        // Get the course and course_module information.
+        list($course, $cm) = get_course_and_cm_from_instance($certificate, 'iomadcertificate', $certificate->course);
+        $contextmodule = context_module::instance($cm->id);
+
+        // Get the list of users who have an issued certificate that are not enrolled.
+        $issues = $DB->get_records_sql(
+            "SELECT DISTINCT ici.*
+             FROM {iomadcertificate_issues} ici
+             WHERE ici.iomadcertificateid = :iomadcertificateid
+             AND ici.userid NOT IN
+             (
+                 SELECT ue.userid
+                 FROM {user_enrolments} ue
+                 JOIN {enrol} e ON ue.enrolid = e.id
+                 WHERE e.courseid = :certificatecourseid
+             )",
+            ['iomadcertificateid' => $certificate->id,
+             'certificatecourseid' => $certificate->course]
+        );
+
+        // Process the users.
+        foreach ($issues as $issue) {
+            $DB->delete_records(
+                'iomadcertificate_issues',
+                [
+                    'iomadcertificateid' => $certificate->id,
+                    'userid' => $issue->userid,
+                ]
+            );
+
+            // Delete any saved certificate files.
+            $fs->delete_area_files($contextmodule->id, 'mod_iomadcertificate', 'issue', $issue->id);
+        }
+
+        // Get the list of users who have an issued certificate before they were enrolled.
+        $issues = $DB->get_records_sql(
+            "SELECT DISTINCT ici.*
+             FROM {iomadcertificate_issues} ici
+             WHERE ici.iomadcertificateid = :iomadcertificateid
+             AND ici.userid IN
+             (
+                 SELECT ue.userid
+                 FROM {user_enrolments} ue
+                 JOIN {enrol} e ON ue.enrolid = e.id
+                 WHERE e.courseid = :certificatecourseid
+                 AND ici.timecreated <
+                 (
+                     SELECT MIN(ue2.timestart)
+                     FROM {user_enrolments} ue2
+                     JOIN {enrol} e2 ON ue2.enrolid = e2.id
+                     WHERE e2.courseid = e.id
+                     AND ue2.userid = ue.userid
+                 )
+             )",
+            ['iomadcertificateid' => $certificate->id,
+             'certificatecourseid' => $certificate->course]
+        );
+
+        // Process the users.
+        foreach ($issues as $issue) {
+            $DB->delete_records(
+                'iomadcertificate_issues',
+                [
+                    'iomadcertificateid' => $certificate->id,
+                    'userid' => $issue->userid,
+                ]
+            );
+
+            // Delete any saved certificate files.
+            $fs->delete_area_files($contextmodule->id, 'mod_iomadcertificate', 'issue', $issue->id);
+        }
+    }
+}

@@ -42,6 +42,7 @@ $string['borderlines'] = 'Lines';
 $string['borderstyle'] = 'Border Image';
 $string['borderstyle_help'] = 'The \'Border Image\' option allows you to choose a border image from the certificate/pix/borders folder. Select the border image that you want around the certificate edges or select \'no border\'.';
 $string['certify'] = 'This is to certify that';
+$string['cleanup_task'] = 'Clean up task for issued certificates';
 $string['code'] = 'Code';
 $string['companycertify'] = 'This Certificate of Completion recognises that';
 $string['companydate'] = 'on {$a}';
