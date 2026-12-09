@@ -529,6 +529,46 @@ class company_user {
                                  ?int $rid = 0,
                                  ?int $groupid = 0,
                                  ?int $today = 0) {
+        global $SESSION;
+
+        // Events take their companyid from the session (lib/classes/event/base.php), which is the
+        // acting user's company. Make it the company we are enrolling for while the events fire.
+        if (empty($companyid)) {
+            self::enrol_courses($user, $courseids, $companyid, $rid, $groupid, $today);
+            return;
+        }
+
+        $hadsessioncompany = isset($SESSION->currenteditingcompany);
+        $originalcompany = $hadsessioncompany ? $SESSION->currenteditingcompany : null;
+        $SESSION->currenteditingcompany = $companyid;
+        try {
+            self::enrol_courses($user, $courseids, $companyid, $rid, $groupid, $today);
+        } finally {
+            if ($hadsessioncompany) {
+                $SESSION->currenteditingcompany = $originalcompany;
+            } else {
+                unset($SESSION->currenteditingcompany);
+            }
+        }
+    }
+
+    /**
+     * Does the work for enrol().
+     *
+     * @param object|int $user
+     * @param integer|array $courseids
+     * @param integer $companyid
+     * @param integer $rid
+     * @param integer $groupid
+     * @param int $today
+     * @return void
+     */
+    private static function enrol_courses(object|int $user,
+                                          int|array $courseids,
+                                          int $companyid = 0,
+                                          ?int $rid = 0,
+                                          ?int $groupid = 0,
+                                          ?int $today = 0) {
         global $DB;
 
         // Did we get passed a user id?
