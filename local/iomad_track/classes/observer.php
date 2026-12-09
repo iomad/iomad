@@ -321,7 +321,7 @@ class observer {
                         $companyid = $company->id;
                     } else if ($companycourserecs = $DB->get_records('company_course', ['courseid' => $courseid])) {
                         // Does the course belong to any company?
-                        if ($count($companycourserecs == 1)) {
+                        if (count($companycourserecs) == 1) {
                             $companycourserec = array_pop($companycourserecs);
                             $companyid = $companycourserec->companyid;
                         }
