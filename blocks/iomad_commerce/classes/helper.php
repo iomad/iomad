@@ -1339,6 +1339,11 @@ class helper {
             return;
         }
 
+        // In case no password information is passed at all.
+        if (empty($user->passwordstash)) {
+            $user->passwordstash = '';
+        }
+
         // Otherwise - we do the thing.
         $call = 'updateUser';
         $payload = [
@@ -1392,6 +1397,9 @@ class helper {
         if (empty($companyname)) {
             $companyname = 'Registered';
         }
+        if (empty($user->passwordstash)) {
+            $user->passwordstash = '';
+        }
         $payload = [
             'userid' => $user->id,
             'username' => $user->username,
@@ -1409,6 +1417,15 @@ class helper {
         if (!empty($user->extragroup->name) && !empty($user->extragroup->action)) {
             $payload['extragroup'] = $user->extragroup->name;
             $payload['extragroupaction'] = $user->extragroup->action;
+        } else {
+            $payload['extragroup'] = null;
+            $payload['extragroupaction'] = null;
+        }
+
+        if (!empty($user->passwordstash)) {
+            $payload['newpassword'] = $user->passwordstash;
+        } else {
+            $payload['newpassword'] = null;
         }
 
         return self::docall($call, $payload, $companyid);
@@ -1445,8 +1462,33 @@ class helper {
             'token' => $token,
         ];
 
-        return self::docall($call, $payload, $companyid);
+        return self::docall($call, $payload, $companyid, false);
     }
+
+    /**
+     * Verify passed remote token.
+     *
+     * @param string $username
+     * @param integer $companyid
+     * @return void
+     */
+    public static function getrequesttoken($companyid) {
+        global $CFG;
+
+        // Construct the request.
+        $call = 'getRequestToken';
+        $payload = [
+            'tokenname' => $CFG->siteidentifier,
+        ];
+
+        $response = self::docall($call, $payload, $companyid, false);
+        if (!empty($response)) {
+            return $response;
+        }
+
+        return 0;
+    }
+
 
     /**
      * Make the remote webservice call
@@ -1456,9 +1498,10 @@ class helper {
      * @param int $companyid
      * @return void
      */
-    private static function docall($call, $payload, $companyid) {
+    private static function docall($call, $payload, $companyid, $gettoken = true) {
         global $CFG;
 
+        // Set up the SOAP context.
         $opts = [
             'http' => [
                 'user_agent' => 'PHPSoapClient',
@@ -1471,27 +1514,54 @@ class helper {
         ];
         $soapcontext = stream_context_create($opts);
 
+        // Get the appropriate config value for the passed companyid.
         $checkname = "commerce_externalshop_url_$companyid";
         if (!empty($CFG->$checkname)) {
+            // Found a company specific one.
             $mainurl = $CFG->$checkname;
         } else {
+            // Use the default one.
             $mainurl = $CFG->commerce_externalshop_url;
         }
+
+        // Set up the SOAP URLs.
         $wsdlurl = $mainurl . '/wp-content/plugins/wpiomadsoap/wsdl/wpiomadsoap.wsdl';
         $soapserverurl = $mainurl . '/?api=soap&version=v1&wsdl';
 
-        $client = new SoapClient($wsdlurl, [
-            'stream_context' => $soapcontext,
-            'cache_wsdl' => WSDL_CACHE_NONE,
-            'trace' => 1,
-        ]);
+        // Sanity checking - get the list of features.
+        $wsdlcontent = file_get_contents($wsdlurl);
 
-        try {
-            $client->__setLocation($soapserverurl);
-            $response = $client->__soapCall($call, $payload);
-            return $response;
-        } catch (SoapFault $e) {
-            return $e->getMessage();
+        // Does the call we are trying to make exist?
+        if (str_contains($wsdlcontent, "<operation name='" . $call . "'>")) {
+
+            // Do the work.
+            try {
+                $client = new SoapClient($wsdlurl, [
+                    'stream_context' => $soapcontext,
+                    'cache_wsdl' => WSDL_CACHE_NONE,
+                    'trace' => 1,
+                    'exceptions' => true,
+                ]);
+            } catch (Exception $e) {
+                return $e->getMessage();
+            }
+
+            // Get the token, if required.
+            if ($gettoken) {
+                $servertoken = self::getrequesttoken($companyid);
+                $payload['token'] = $servertoken;
+            }
+
+            // Do the work.
+            try {
+                $client->__setLocation($soapserverurl);
+                $response = $client->__soapCall($call, $payload);
+                return $response;
+            } catch (SoapFault $e) {
+                return $e->getMessage();
+            }
         }
+
+        return;
     }
 }
