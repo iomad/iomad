@@ -86,10 +86,16 @@ class iomad_customcert {
 
         // Get the certificate template.
         $templaterec = $DB->get_record('customcert_templates', ['id' => $certificate->templateid], '*', MUST_EXIST);
-        $template = new template($templaterec);
+        $template = method_exists(template::class, 'from_record')
+            ? template::from_record($templaterec)
+            : new template($templaterec);
 
         // Generate the PDF output.
-        return $template->generate_pdf(false, $certissue->userid, true);
+        if (method_exists((template::class 'get_pdf_service'))) {
+            $template->get_pdf_service()->generate_pdf($template, false, $certissue->userid, $true);
+        } else {
+            return $template->generate_pdf(false, $certissue->userid, true);
+        }
     }
 
     /**
