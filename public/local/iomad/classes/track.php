@@ -337,12 +337,6 @@ class track {
                                                    'timelow' => $enrolrec->timestart - 10,
                                                    'timehigh' => $enrolrec->timestart + 10])) {
                 foreach ($trackrecs as $trackrec) {
-                    // Is this a duplicate event?
-                    if ($trackrec->timecompleted != null &&
-                        (round($trackrec->timecompleted / 10 ) * 10) != (round($comprec->timecompleted / 10) * 10)) {
-                        continue;
-                    }
-
                     // Get the final grade for the course.
                     $finalscore = 0;
                     if ($graderec = $DB->get_record_sql("SELECT gg.* FROM {grade_grades} gg
@@ -358,6 +352,19 @@ class track {
                         if (!empty($graderec->rawgrademax) && $graderec->rawgrademax > 0) {
                             $finalscore = $graderec->finalgrade / $graderec->rawgrademax * 100;
                         }
+                    }
+
+                    // Is the final score more than the current value?
+                    if ($finalscore > $trackrec->finalscore) {
+                        // If so we always update it regardless.
+                        $DB->set_field('local_iomad_tracks', 'finalscore', $finalscore, ['id' => $trackrec->id]);
+                        $DB->set_field('local_iomad_tracks', 'modifiedtime', $timestamp, ['id' => $trackrec->id]);
+                    }
+
+                    // Is this a duplicate completion event?
+                    if (!empty($tracrec->timecompleted)) {
+                        // Go no further.
+                        continue;
                     }
 
                     // Is the record broken?
