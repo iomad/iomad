@@ -248,11 +248,6 @@ class observer {
                                                    'timelow' => $enrolrec->timestart - 10,
                                                    'timehigh' => $enrolrec->timestart + 10])) {
                 foreach ($trackrecs as $trackrec) {
-                    // Is this a duplicate event?
-                    if ($trackrec->timecompleted !=null && (round($trackrec->timecompleted  / 10 ) * 10) != (round($comprec->timecompleted /10) *10)) {
-                        continue;
-                    }
-
                     // Get the final grade for the course.
                     $finalscore = 0;
                     if ($graderec = $DB->get_record_sql("SELECT gg.* FROM {grade_grades} gg
@@ -264,6 +259,20 @@ class observer {
                         if (!empty($graderec->rawgrademax) && $graderec->rawgrademax > 0) {
                             $finalscore = $graderec->finalgrade / $graderec->rawgrademax * 100;
                         }
+                    }
+
+                    // Is the final score more than the current value?
+                    if ($finalscore > $trackrec->finalscore) {
+                        // If so we always update it regardless.
+                        $DB->set_field('local_iomad_track', 'finalscore', $finalscore, ['id' => $trackrec->id]);
+                        $DB->set_field('local_iomad_track', 'modifiedtime', $timestamp, ['id' => $trackrec->id]);
+
+                    }
+
+                    // Is this a duplicate completion event?
+                    if (!empty($tracrec->timecompleted)) {
+                        // Go no further.
+                        continue;
                     }
 
                     // Is the record broken?
@@ -291,7 +300,6 @@ class observer {
                     if (!empty($offset)) {
                         $trackrec->timeexpires = $trackrec->timecompleted + $offset;
                     }
-                    $trackrec->modifiedtime = time();
                     $DB->update_record('local_iomad_track', $trackrec);
 
                     // Fire the ad-hoc task to generate the certificate.
@@ -309,7 +317,6 @@ class observer {
                 // For some reason we don't already have a record.
                 // Get the rest of the data.
                 $companyid = 0;
-                $companyname = "";
                 if (!empty($event->companyid)) {
                     $companyid = $event->companyid;
                 }
@@ -321,7 +328,7 @@ class observer {
                         $companyid = $company->id;
                     } else if ($companycourserecs = $DB->get_records('company_course', ['courseid' => $courseid])) {
                         // Does the course belong to any company?
-                        if ($count($companycourserecs == 1)) {
+                        if (count($companycourserecs == 1)) {
                             $companycourserec = array_pop($companycourserecs);
                             $companyid = $companycourserec->companyid;
                         }
@@ -329,7 +336,6 @@ class observer {
                 }
 
                 // Get the rest of the info.
-                $userrec = $DB->get_record('user', array('id' => $userid));
                 $courserec = $DB->get_record('course', array('id' => $courseid));
                 $licenseid = 0;
                 $licenseallocated = 0;
