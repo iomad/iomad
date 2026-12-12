@@ -2216,7 +2216,8 @@ return $categories;
         } else {
 
             // Get user's current company. If no company then it must be true.
-            if (!$companyid = self::companyid()) {
+            $companyid = self::companyid();
+            if (empty($companyid)) {
                 return true;
             }
         }

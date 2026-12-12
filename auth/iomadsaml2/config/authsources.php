@@ -62,7 +62,7 @@ $lang = get_string('iso6391', 'core_langconfig');
 // IOMAD
 require_once($CFG->dirroot . '/local/iomad/lib/company.php');
 $companyid = iomad::get_my_companyid(context_system::instance(), false);
-if (!empty($companyid)) {
+if ($companyid > 0) {
     $postfix = "_$companyid";
 } else {
     $postfix = "";
