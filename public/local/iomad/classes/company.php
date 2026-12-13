@@ -2634,8 +2634,11 @@ class company {
             }
 
             // Deal with any educator changes.
+            // Only when the educator flag actually changes: otherwise every save of a user's record queues the
+            // task, which unenrols a non-educator from all unlicensed and shared company courses.
             if (get_config('local_iomad', 'autoenrol_managers') &&
-                !empty($companycourses)) {
+                !empty($companycourses) &&
+                (int) $user->educator !== (int) $s['educator']) {
 
                 // Fire the adhoc task to deal with their enrolments.
                 $enroltask = new enroleducatortask();
