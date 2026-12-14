@@ -1935,6 +1935,7 @@ class company {
 
             // Deal with any educator changes.
             if (get_config('local_iomad', 'autoenrol_managers') &&
+                $user->educator != $s['educator'] &&
                 !empty($companycourses)) {
 
                 // Fire the adhoc task to deal with their enrolments.
