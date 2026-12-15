@@ -265,6 +265,18 @@ class emailtemplate {
                 return true;
             }
 
+            // Let plugins stop this email before it is queued.
+            $hook = new \local_iomad\hook\before_email_queued(
+                $templatename,
+                (int) ($emailtemplate->user->id ?? 0),
+                empty($emailtemplate->course->id) ? null : (int) $emailtemplate->course->id,
+                (int) $emailtemplate->company->id,
+            );
+            \core\di::get(\core\hook\manager::class)->dispatch($hook);
+            if ($hook->is_skipped()) {
+                return true;
+            }
+
             // It's Ok to send, so do so.
             return $emailtemplate->queue_for_cron();
         }
