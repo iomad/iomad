@@ -617,7 +617,7 @@ class company_user {
     }
 
     /**
-     * Enrol a user into a list of courses
+     * Enrol a user into a list of courses - wrapper function.
      *
      * @param object $user
      * @param integer|array $courseids
@@ -633,6 +633,54 @@ class company_user {
                                  ?int $rid = 0,
                                  ?int $groupid = 0,
                                  ?int $today = 0) {
+        global $SESSION;
+
+        // Do we have a company ID passed?
+        if (empty($companyid)) {
+            // Just fire the enrol, it will be already set somewhere.
+            self::enrol_courses($user, $courseids, $companyid, $rid, $groupid, $today);
+            return;
+        } else {
+            // Need to stash the current session value if it's already set.
+            $originalcompany = 0;
+            if (!empty($SESSION->currenteditingcompany)) {
+                $originalcompany = $SESSION->currenteditingcompany;
+            }
+
+            // Temporarily set the SESSION company to the passed company ID.
+            $SESSION->currenteditingcompany = $companyid;
+
+            // Do the enrolment.
+            try {
+                self::enrol_courses($user, $courseids, $companyid, $rid, $groupid, $today);
+            } finally{
+                // Set the SESSION back, if changed.
+                if (!empty($originalcompany)) {
+                    $SESSION->currenteditingcompany = $originalcompany;
+                } else {
+                    unset($SESSION->currenteditingcompany);
+                }
+            }
+        }
+    }
+
+    /**
+     * Does the work for enrol().
+     *
+     * @param object|int $user
+     * @param integer|array $courseids
+     * @param integer $companyid
+     * @param integer $rid
+     * @param integer $groupid
+     * @param int $today
+     * @return void
+     */
+    private static function enrol_courses(object|int $user,
+                                          int|array $courseids,
+                                          int $companyid = 0,
+                                          ?int $rid = 0,
+                                          ?int $groupid = 0,
+                                          ?int $today = 0) {
         global $DB;
 
         // Did we get passed a user id?
