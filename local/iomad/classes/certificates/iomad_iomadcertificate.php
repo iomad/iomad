@@ -67,14 +67,14 @@ class iomad_iomadcertificate {
 
     /**
      * Create a new certificate using certificate module template
-     * @param object $certificate certificate instance
+     * @param object $iomadcertificate certificate instance
      * @param object $user completing user
      * @param object $cm course module (in completing course)
      * @param object $course completing course
      * @param object $certissue certificate issue instance
      * @return string pdf content
      */
-    public static function create_certificate($certificate, $user, $cm, $course, $certissue) {
+    public static function create_certificate($iomadcertificate, $user, $cm, $course, $certissue) {
         global $CFG;
 
         // Load the required libraries.
@@ -85,13 +85,13 @@ class iomad_iomadcertificate {
         // Some name changes (as used in cert template).
         $certuser = $user;
         $certificatename = 'iomadcertificatetype';
-        $certificatename = $certificate;
+        $certificatename = $iomadcertificate;
         $certrecord = $certissue;
 
         // Load certificate template (magically creates $pdf variable. Grrrrrr).
         // Assumes a whole bunch of stuff exists without being explicitly required (double grrrrr).
         $typefield = 'iomadcertificatetype';
-        require($CFG->dirroot . "/mod/iomadcertificate/type/{$certificate->$typefield}/certificate.php");
+        require($CFG->dirroot . "/mod/iomadcertificate/type/{$iomadcertificate->$typefield}/certificate.php");
 
         // Create the certificate content. 'S' means return as string.
         return $pdf->Output('', 'S');
