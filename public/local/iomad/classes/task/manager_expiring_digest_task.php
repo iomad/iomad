@@ -86,8 +86,11 @@ class manager_expiring_digest_task extends scheduled_task {
                          lic.courseid = licco.courseid
                          AND c.id = licco.courseid
                          AND licco.companyid = :companyid)
-                     WHERE lic.validlength > 0
-                     OR licco.validlength > 0)",
+                     WHERE c.visible = 1
+                     AND (
+                         lic.validlength > 0
+                         OR licco.validlength > 0
+                     )",
                     ['companyid' => $company->id])) {
 
                     // Create the course filter.
@@ -155,7 +158,6 @@ class manager_expiring_digest_task extends scheduled_task {
                         $departmentusers = company::get_recursive_department_users($manager->departmentid);
                         $departmentids = [];
                         $departmentsql = "";
-                        $departmentparams = [];
                         foreach ($departmentusers as $departmentuser) {
                             $departmentids[$departmentuser->userid] = $departmentuser->userid;
                         }
@@ -164,8 +166,14 @@ class manager_expiring_digest_task extends scheduled_task {
                                                                                 SQL_PARAMS_NAMED,
                                                                                 'depids');
                             $departmentsql = " AND lit.userid {$depinsql}";
+                            $sqlparams = $sqlparams + $departmentparams;
                         }
 
+                        // Set the rest of the params.
+                        $sqlparams['runtime'] = $runtime;
+                        $sqlparams['runtime2'] = $runtime;
+
+                        // Set the SQL.
                         $manageruserssql = "SELECT lit.*,
                                             c.name AS companyname,
                                             COALESCE(licco.notifyperiod, ic.notifyperiod) AS notifyperiod,
@@ -180,7 +188,7 @@ class manager_expiring_digest_task extends scheduled_task {
                                             JOIN {local_iomad_courses} ic ON (lit.courseid = ic.courseid)
                                             JOIN {user} u ON (lit.userid = u.id)
                                             JOIN {course} co ON (lit.courseid = co.id AND ic.courseid = co.id)
-                                            LEFT JOIN (local_iomad_company_course_options} licco ON
+                                            LEFT JOIN {local_iomad_company_course_options} licco ON
                                             (
                                                 lit.courseid = licco.courseid
                                                 AND co.id = licco.courseid
@@ -207,10 +215,7 @@ class manager_expiring_digest_task extends scheduled_task {
                                                 WHERE courseid = co.id
                                                 AND companyid = c.id
                                             GROUP BY userid,courseid)";
-                        $departmentparams['companyid'] = $company->id;
-                        $departmentparams['runtime'] = $runtime;
-                        $departmentparams['runtime2'] = $runtime;
-                        $managerusers = $DB->get_records_sql($manageruserssql, $departmentparams);
+                        $managerusers = $DB->get_records_sql($manageruserssql, $sqlparams);
 
                         // Set up the email payload.
                         $summary = html_writer::start_tag('table') .

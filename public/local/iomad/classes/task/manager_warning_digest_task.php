@@ -27,7 +27,7 @@ namespace local_iomad\task;
 
 use core\task\scheduled_task;
 use html_writer;
-use local_iomad\{company, emailtemplate};
+use local_iomad\{company, company_user, emailtemplate};
 
 /**
  * Local IOMAD manager warning digest email task
@@ -81,8 +81,8 @@ class manager_warning_digest_task extends scheduled_task {
 
                 // Get courses which have expiry settings.
                 if ($warningcourses = $DB->get_records_sql(
-                    "SELECT lit.courseid
-                     COALESCE(licco.warncompletion, ic.warncompletion) AS warncompletion
+                    "SELECT lic.courseid
+                     COALESCE(licco.warncompletion, lic.warncompletion) AS warncompletion
                      FROM {local_iomad_courses} lic
                      JOIN {course} c ON (lic.courseid = c.id)
                      LEFT JOIN {local_iomad_company_course_options} licco ON (
@@ -90,7 +90,7 @@ class manager_warning_digest_task extends scheduled_task {
                          AND c.id = licco.courseid
                          AND licco.companyid = :companyid
                      )
-                     WHERE c.visible = 0
+                     WHERE c.visible = 1
                      AND (
                          lic.warncompletion > 0
                          OR licco.warncompletion > 0
@@ -115,11 +115,11 @@ class manager_warning_digest_task extends scheduled_task {
                         $companyusql = " AND u.id NOT IN (
                                         SELECT userid FROM {local_iomad_company_users}
                                         WHERE managertype = 1
-                                        AND companyid {$pcids}})";
+                                        AND companyid {$pcids})";
                         $companysql = " AND userid NOT IN (
                                         SELECT userid FROM {local_iomad_company_users}
                                         WHERE managertype = 1
-                                        AND companyid {$pcids}})";
+                                        AND companyid {$pcids})";
                         $sqlparams = $sqlparams + $parentparams;
                     }
 
@@ -160,7 +160,7 @@ class manager_warning_digest_task extends scheduled_task {
                         }
 
                         // If this is a manager of a parent company - skip them.
-                        $parantparams['userid'] = $manager->userid;
+                        $parentparams['userid'] = $manager->userid;
                         if (!empty($parentslist) &&
                             $DB->get_records_sql(
                                 "SELECT id
@@ -185,7 +185,7 @@ class manager_warning_digest_task extends scheduled_task {
                         }
                         // Some sanitising.
                         if (!empty($departmentids)) {
-                            [$depinsql, $depparams] = $DB->get_in_or_equal(array_keys(departmentids),
+                            [$depinsql, $depparams] = $DB->get_in_or_equal(array_keys($departmentids),
                                                                            SQL_PARAMS_NAMED,
                                                                            'depuids');
                             $departmentusersql = " AND lit.userid {$depinsql}";
