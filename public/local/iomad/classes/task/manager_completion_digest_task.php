@@ -26,7 +26,7 @@
 namespace local_iomad\task;
 
 use html_writer;
-use local_iomad\{company, emailtemplate};
+use local_iomad\{company, company_user, emailtemplate};
 
 /**
  * Local IOMAD manager completion digest email task
@@ -70,7 +70,7 @@ class manager_completion_digest_task extends \core\task\scheduled_task {
              AND et.name = :templatename
              AND c.managernotify in (2,3)",
             ['dayofweek' => $dayofweek,
-             'templatename' => 'expiring_digest_manager']);
+             'templatename' => 'completion_digest_manager']);
 
         // Process them.
         foreach ($companies as $company) {
@@ -129,7 +129,6 @@ class manager_completion_digest_task extends \core\task\scheduled_task {
                 $departmentusers = company::get_recursive_department_users($manager->departmentid);
                 $departmentids = [];
                 $departmentsql = "";
-                $managerparams = [];
                 foreach ($departmentusers as $departmentuser) {
                     $departmentids[$departmentuser->userid] = $departmentuser->userid;
                 }
@@ -138,11 +137,12 @@ class manager_completion_digest_task extends \core\task\scheduled_task {
                                                                        SQL_PARAMS_NAMED,
                                                                        'muids');
                     $departmentsql = " AND cc.userid {$depinsql}";
+                    $sqlparams = $sqlparams + $managerparams;
                 }
 
                 // Send course completion digest email.
-                $managerparams['managerid'] = $manager->userid;
-                $managerparams['weekago'] = $runtime - (60 * 60 * 24 * 7);
+                $sqlparams['managerid'] = $manager->userid;
+                $sqlparams['weekago'] = $runtime - (60 * 60 * 24 * 7);
                 $managerusers = $DB->get_records_sql("SELECT cc.id,
                                                       u.id AS userid,
                                                       u.firstname,
@@ -160,7 +160,7 @@ class manager_completion_digest_task extends \core\task\scheduled_task {
                                                       AND cc.userid != :managerid
                                                       $companyusql
                                                       AND cc.timecompleted > :weekago",
-                                                     $managerparams);
+                                                     $sqlparams);
 
                 $summary = html_writer::start_tag('table') .
                            html_writer::start_tag('tr') .
