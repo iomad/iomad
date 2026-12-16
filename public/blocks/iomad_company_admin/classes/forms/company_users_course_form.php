@@ -247,6 +247,7 @@ class company_users_course_form extends moodleform {
      * @return void
      */
     public function process() {
+        global $DB;
 
         $this->create_course_selectors();
         $data = $this->get_data();
@@ -273,10 +274,13 @@ class company_users_course_form extends moodleform {
                             $duedate = $data->due;
                         }
                         company_user::enrol($this->user, [$addcourse->id], $this->selectedcompany, false, false, $duedate);
+
+                        // The course selector adds the short name and "(Hidden)" to fullname for display,
+                        // so send the email with the course as it is stored.
                         emailtemplate::send(
                             'user_added_to_course',
                             [
-                                'course' => $addcourse,
+                                'course' => $DB->get_record('course', ['id' => $addcourse->id]),
                                 'user' => $this->user,
                                 'due' => $duedate,
                                 ]
