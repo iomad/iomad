@@ -147,7 +147,7 @@ class iomad {
 
         if ($user->id == $USER->id && !empty($SESSION->currenteditingcompany)) {
             return $SESSION->currenteditingcompany;
-        } else if ($usercompanies = $DB->get_records('company_users', ['userid' => $user->id], 'id', 'id,companyid', 0, 1)) {
+        } else if ($usercompanies = $DB->get_records('company_users', ['userid' => $user->id], 'COALESCE(lastused, 0) DESC, companyid DESC', 'id,companyid', 0, 1)) {
             $usercompany = array_pop($usercompanies);
 
             // Cache this if it's the current user.
