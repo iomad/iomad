@@ -5,8 +5,9 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-.block_course_overview, section.block_myoverview {
-    display:none;
+.block_course_overview,
+section.block_myoverview {
+    display: none;
 }
 
 html.yui3-js-enabled body#page-my-index.format-site.path-my.gecko.dir-ltr.lang-en.yui-skin-sam.yui3-skin-sam.www-sola3-co-uk--SOLA3System.pagelayout-mydashboard.course-1.context-1.has-region-content.used-region-content.has-region-side-pre.used-region-side-pre.has-region-side-post.used-region-side-post.layout-option-langmenu.jsenabled div#page.container-fluid header#page-header.clearfix div#page-navbar.clearfix div.breadcrumb-button div.singlebutton {
@@ -14,12 +15,12 @@ html.yui3-js-enabled body#page-my-index.format-site.path-my.gecko.dir-ltr.lang-e
 }
 
 .dashboard-list-img {
-    width: 7rem!important;
+    width: 7rem !important; /* stylelint-disable-line declaration-no-important */
 }
 
 .block-mycourses .mycourselisting .courseimage {
     width: 10%;
-    float:left;
+    float: left;
     padding-right: 10px;
 }
 
@@ -34,7 +35,9 @@ html.yui3-js-enabled body#page-my-index.format-site.path-my.gecko.dir-ltr.lang-e
     width: auto;
 }
 
-.block-mycourses hr, .block-mycourses .mycourselisting, .block-mycourses .tab-content .tab-content{
+.block-mycourses hr,
+.block-mycourses .mycourselisting,
+.block-mycourses .tab-content .tab-content {
     padding-bottom: 5px;
     padding-top: 5px;
 }
@@ -103,29 +106,29 @@ html.yui3-js-enabled body#page-my-index.format-site.path-my.gecko.dir-ltr.lang-e
     height: 100%;
 }
 .block-mycourses .dot {
-  height: 25px;
-  width: 25px;
-  background-color: #bbb;
-  border-radius: 50%;
-  display: inline-block;
+    height: 25px;
+    width: 25px;
+    background-color: #bbb;
+    border-radius: 50%;
+    display: inline-block;
 }
 
 .block-mycourses .notenrolled {
-  background-color: #bbb;
+    background-color: #bbb;
 }
 
 .block-mycourses .notcompleted {
-  background-color: darkblue;
+    background-color: darkblue;
 }
 
 .block-mycourses .expired {
-  background-color: darkred;
+    background-color: darkred;
 }
 
 .block-mycourses .indate {
-  background-color: darkgreen;
+    background-color: darkgreen;
 }
 
 .block-mycourses .expiring {
-  background-color: darkorange;
+    background-color: darkorange;
 }

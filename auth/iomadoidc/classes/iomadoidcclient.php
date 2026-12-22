@@ -44,6 +44,9 @@ class iomadoidcclient {
     /** @var string The client ID. */
     protected $clientid;
 
+    /** @var string The scope of the token. */
+    protected $scope;
+
     /** @var string The client secret. */
     protected $clientsecret;
 

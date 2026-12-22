@@ -25,6 +25,24 @@ use mod_quiz\quiz_settings;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class quiz_test extends advanced_testcase {
+    /** @var stdClass User merged into the other one. */
+    protected $user_remove;
+
+    /** @var stdClass User kept after the merge. */
+    protected $user_keep;
+
+    /** @var stdClass First course. */
+    protected $course1;
+
+    /** @var stdClass Second course. */
+    protected $course2;
+
+    /** @var stdClass Quiz of the first course. */
+    protected $quiz1;
+
+    /** @var stdClass Quiz of the second course. */
+    protected $quiz2;
+
     /**
      * Configure the test.
      * Create two courses with a quiz in each.
@@ -33,7 +51,7 @@ class quiz_test extends advanced_testcase {
      */
     public function setUp(): void {
         global $CFG, $DB;
-        require_once("$CFG->dirroot/admin/tool/iomadmerge/lib/mergeusertool.php");
+        require_once("$CFG->dirroot/admin/tool/iomadmerge/lib/iomadmergeusertool.php");
         $this->resetAfterTest(true);
 
         // Setup two users to merge.

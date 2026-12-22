@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * Testcase class for metadata_writer class.
  *
@@ -31,7 +33,7 @@ use auth_iomadsaml2\metadata_writer;
  * @copyright  Copyright (c) 2017 Blackboard Inc. (http://www.blackboard.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_metadata_writer_testcase extends basic_testcase {
+class metadata_writer_test extends \basic_testcase {
 
     public function test_write_default_path() {
         global $CFG;

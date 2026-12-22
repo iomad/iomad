@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 use auth_iomadsaml2\admin\setting_idpmetadata;
 use auth_iomadsaml2\idp_data;
 
@@ -29,12 +31,22 @@ require_once(__DIR__ . '/../_autoload.php');
  * @copyright   2018 Catalyst IT Australia {@link http://www.catalyst-au.net}
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class setting_idpmetadata_test extends advanced_testcase {
+class setting_idpmetadata_test extends \advanced_testcase {
     /** @var setting_idpmetadata */
     private static $config;
 
     protected function setUp(): void {
+        global $iomadsaml2auth;
+
         parent::setUp();
+        $this->resetAfterTest();
+
+        // IOMAD resolves the site wide IdPs only for logged in users without a company.
+        $this->setAdminUser();
+
+        // The plugin setup is only loaded once, do not keep the company of a previous test.
+        $iomadsaml2auth = new \auth_iomadsaml2\auth();
+
         self::$config = new setting_idpmetadata();
     }
 
@@ -79,7 +91,7 @@ class setting_idpmetadata_test extends advanced_testcase {
         }
 
         $file = md5('xml') . '.idp.xml';
-        $file = "{$CFG->dataroot}/saml2/{$file}";
+        $file = "{$CFG->dataroot}/iomadsaml2/{$file}";
         self::assertFileExists($file);
         $actual = file_get_contents($file);
         self::assertSame(trim($xml), $actual, "Invalid saved XML contents for: {$file}");
@@ -111,7 +123,7 @@ class setting_idpmetadata_test extends advanced_testcase {
         }
 
         $file = md5("xml") . '.idp.xml';
-        $file = "{$CFG->dataroot}/saml2/{$file}";
+        $file = "{$CFG->dataroot}/iomadsaml2/{$file}";
         self::assertFileExists($file);
         $actual = file_get_contents($file);
         self::assertSame(trim($xml), $actual, "Invalid saved XML contents for: {$file}");

@@ -58,7 +58,7 @@ if ($missingcertpem || $missingcertcrt) {
     }
     try {
         create_certificates($iomadsaml2auth);
-    } catch (saml2_exception $exception) {
+    } catch (iomadsaml2_exception $exception) {
         debugging($exception->getMessage(), DEBUG_DEVELOPER, $exception->getTrace());
     }
     cert_regenerated::create(['other' => ['reason' => $errorstring]])->trigger();

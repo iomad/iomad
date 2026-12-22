@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadoidc;
+
 /**
  * Privacy test for auth_iomadoidc
  *
@@ -35,7 +37,7 @@ use \auth_iomadoidc\privacy\provider;
  * @group office365
  * @group office365_privacy
  */
-class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testcase {
+class privacy_provider_test extends \core_privacy\tests\provider_testcase {
     /**
      * Tests set up.
      */
@@ -74,7 +76,7 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
         $component = 'auth_iomadoidc';
         // Create a user.
         $user = $this->getDataGenerator()->create_user();
-        $usercontext = context_user::instance($user->id);
+        $usercontext = \context_user::instance($user->id);
 
         // The list of users should not return anything yet (related data still haven't been created).
         $userlist = new \core_privacy\local\request\userlist($usercontext, $component);
@@ -93,7 +95,7 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
         $this->assertEquals($expected, $actual);
 
         // The list of users for system context should not return any users.
-        $userlist = new \core_privacy\local\request\userlist(context_system::instance(), $component);
+        $userlist = new \core_privacy\local\request\userlist(\context_system::instance(), $component);
         provider::get_users_in_context($userlist);
         $this->assertCount(0, $userlist);
     }
@@ -111,7 +113,7 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
 
         $writer = \core_privacy\local\request\writer::with_context($usercontext);
         $this->assertFalse($writer->has_any_data());
-        $approvedlist = new core_privacy\local\request\approved_contextlist($user, 'auth_iomadoidc', [$usercontext->id]);
+        $approvedlist = new \core_privacy\local\request\approved_contextlist($user, 'auth_iomadoidc', [$usercontext->id]);
         provider::export_user_data($approvedlist);
         // Token.
         $data = $writer->get_data([
@@ -202,13 +204,13 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
         $component = 'auth_iomadoidc';
         // Create user1.
         $user1 = $this->getDataGenerator()->create_user();
-        $usercontext1 = context_user::instance($user1->id);
+        $usercontext1 = \context_user::instance($user1->id);
         self::create_token($user1->id);
         self::create_prevlogin($user1->id);
 
         // Create user2.
         $user2 = $this->getDataGenerator()->create_user();
-        $usercontext2 = context_user::instance($user2->id);
+        $usercontext2 = \context_user::instance($user2->id);
         self::create_token($user2->id);
         self::create_prevlogin($user2->id);
 
@@ -244,7 +246,7 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
         $this->assertCount(1, $userlist2);
 
         // User data should be only removed in the user context.
-        $systemcontext = context_system::instance();
+        $systemcontext = \context_system::instance();
         // Add userlist2 to the approved user list in the system context.
         $approvedlist = new \core_privacy\local\request\approved_userlist($systemcontext, $component, $userlist2->get_userids());
         // Delete user1 data using delete_data_for_user.
@@ -264,7 +266,7 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
      */
     static private function create_token(int $userid) : \stdClass {
         global $DB;
-        $record = new stdClass();
+        $record = new \stdClass();
         $record->iomadoidcuniqid = "user@example.com";
         $record->username = "user@example.com";
         $record->userid = $userid;
@@ -289,7 +291,7 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
      */
     static private function create_prevlogin(int $userid) : \stdClass {
         global $DB;
-        $record = new stdClass();
+        $record = new \stdClass();
         $record->userid = $userid;
         $record->method = "manual";
         $record->password = "abc123";

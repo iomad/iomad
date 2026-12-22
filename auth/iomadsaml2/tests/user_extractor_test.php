@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * Test for user extractor class.
  *
@@ -33,7 +35,7 @@ use auth_iomadsaml2\user_extractor;
  * @copyright  2021 Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_user_extractor_test extends advanced_testcase {
+class user_extractor_test extends \advanced_testcase {
 
     /**
      * A helper function to create a custom profile field.
@@ -44,7 +46,7 @@ class auth_iomadsaml2_user_extractor_test extends advanced_testcase {
      *
      * @return \stdClass
      */
-    protected function add_user_profile_field(string $shortname, string $datatype, bool $unique = false) : stdClass {
+    protected function add_user_profile_field(string $shortname, string $datatype, bool $unique = false) : \stdClass {
         global $DB;
 
         // Create a new profile field.
@@ -58,7 +60,8 @@ class auth_iomadsaml2_user_extractor_test extends advanced_testcase {
         $data->forceunique = $unique;
         $data->signup = false;
         $data->visible = '0';
-        $data->categoryid = '0';
+        // IOMAD only returns fields which belong to an existing category.
+        $data->categoryid = $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category ' . $shortname])->id;
 
         $DB->insert_record('user_info_field', $data);
 
