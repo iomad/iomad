@@ -2848,7 +2848,7 @@ class company {
     public static function get_my_users(int $companyid=0, int $departmentid=0): array {
         global $USER;
 
-        if (empty($companyid)) {
+        if ($companyid <= 0) {
             return [];
         }
         $company = new company($companyid);

@@ -34,6 +34,9 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class context_iomadcustompage extends context {
+    /** @var int numeric context level value matching CONTEXT_CUSTOMPAGE */
+    public const LEVEL = 75;
+
     /**
      * Please use context_iomadcustompage::instance($pageid) if you need the instance of context.
      * Alternatively if you know only the context id use context::instance_by_id($contextid)
@@ -115,7 +118,7 @@ class context_iomadcustompage extends context {
     /**
      * Returns iomadcustompage context instance.
      *
-     * @param int $pageid id from {iomadcustompages} table
+     * @param int $pageid id from {local_iomadcustompages} table
      * @param int $strictness
      * @return context|bool context instance
      */
@@ -234,51 +237,36 @@ class context_iomadcustompage extends context {
     protected static function build_paths($force) {
         global $DB;
 
-        $syscontextid = SYSCONTEXTID;
+        // The top level pages are held in their company, or in the system.  This is only known when the page is created,
+        // so the existing paths are kept.
+        $contexts = $DB->get_records_sql(
+            "SELECT ctx.id, ctx.path, ctx.depth, sp.id AS pageid, sp.parent
+               FROM {context} ctx
+               JOIN {local_iomadcustompages} sp ON sp.id = ctx.instanceid
+              WHERE ctx.contextlevel = :level",
+            ['level' => CONTEXT_CUSTOMPAGE]
+        );
 
-        if ($force ||
-                $DB->record_exists_select('context', "contextlevel = ".CONTEXT_CUSTOMPAGE." AND (depth = 0 OR path IS NULL)")) {
-            if ($force) {
-                $ctxemptyclause = $emptyclause = '';
-            } else {
-                $ctxemptyclause = "AND (ctx.path IS NULL OR ctx.depth = 0)";
-                $emptyclause    = "AND ({context}.path IS NULL OR {context}.depth = 0)";
+        $children = [];
+        foreach ($contexts as $context) {
+            $children[(int) $context->parent][] = $context;
+        }
+
+        // Go down from the top level pages.
+        $queue = [];
+        foreach ($children[0] ?? [] as $context) {
+            $queue[] = [$context, empty($context->path) ? '/' . SYSCONTEXTID . '/' . $context->id : $context->path];
+        }
+        while ($queue) {
+            [$context, $path] = array_shift($queue);
+            $depth = substr_count($path, '/');
+            if ($context->path !== $path || $context->depth != $depth) {
+                $DB->update_record('context', (object) ['id' => $context->id, 'path' => $path, 'depth' => $depth]);
             }
-
-            $base = '/'.SYSCONTEXTID;
-
-            // Normal top level pages.
-            // This will be used when we allow creating hierarchical custompages. For now we only have flat ones
-            /*
-            $sql = "UPDATE {context}
-                       SET depth=2,
-                           path=".$DB->sql_concat("'$base/'", 'id')."
-                     WHERE contextlevel=".CONTEXT_CUSTOMPAGE."
-                           AND EXISTS (SELECT 'x'
-                                         FROM {local_iomadcustompages} sp
-                                        WHERE sp.id = {context}.instanceid AND sp.depth=1)
-                           $emptyclause";
-            $DB->execute($sql);
-            */
-
-            // Deeper pages - one query per depthlevel.
-            $maxdepth = $DB->get_field_sql("SELECT MAX(depth) FROM {iomadcustompages}");
-            for ($n = 2; $n <= $maxdepth; $n++) {
-                $sql = "INSERT INTO {context_temp} (id, path, depth, locked)
-                        SELECT ctx.id, ".$DB->sql_concat('pctx.path', "'/'", 'ctx.id').", pctx.depth+1, ctx.locked
-                          FROM {context} ctx
-                          JOIN {local_iomadcustompages} sp
-                            ON (sp.id = ctx.instanceid AND ctx.contextlevel = ".CONTEXT_CUSTOMPAGE." AND sp.depth = $n)
-                          JOIN {context} pctx ON (pctx.instanceid = sp.parent AND pctx.contextlevel = ".CONTEXT_CUSTOMPAGE.")
-                         WHERE pctx.path IS NOT NULL AND pctx.depth > 0
-                               $ctxemptyclause";
-                $trans = $DB->start_delegated_transaction();
-                $DB->delete_records('context_temp');
-                $DB->execute($sql);
-                context::merge_context_temp_table();
-                $DB->delete_records('context_temp');
-                $trans->allow_commit();
-
+            foreach ($children[$context->pageid] ?? [] as $child) {
+                $childpath = $path . '/' . $child->id;
+                // The paths which are already set are only replaced when this is forced.
+                $queue[] = [$child, $force || empty($child->path) ? $childpath : $child->path];
             }
         }
     }
