@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * auth_iomadsaml2 SimpleSAMLphp upgrade unit tests
  *
@@ -28,7 +30,7 @@
  * @package    auth_iomadsaml2
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_simplesamlphp_upgrade_testcase extends advanced_testcase {
+class simplesamlphp_upgrade_test extends \advanced_testcase {
 
     /**
      * Test to ensure that composer files are removed from compiled extlib/simplesamlphp.

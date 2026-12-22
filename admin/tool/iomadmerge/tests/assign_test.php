@@ -39,7 +39,7 @@ class assign_test extends advanced_testcase {
      */
     public function setUp(): void {
         global $CFG;
-        require_once("$CFG->dirroot/admin/tool/iomadmerge/lib/mergeusertool.php");
+        require_once("$CFG->dirroot/admin/tool/iomadmerge/lib/iomadmergeusertool.php");
         parent::setUp();
         $this->resetAfterTest();
     }

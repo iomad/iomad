@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * auth_iomadsaml2 create/edit page unit tests
  *
@@ -30,7 +32,7 @@ use auth_iomadsaml2\form\regenerate;
  * @package    auth_iomadsaml2
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_form_regenerate_testcase extends advanced_testcase {
+class form_regenerate_test extends \advanced_testcase {
     public function test_regenerate_certificate_form() {
         global $CFG, $DB, $USER;
         $this->resetAfterTest();

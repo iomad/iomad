@@ -27,12 +27,25 @@ namespace auth_iomadsaml2;
  * @copyright   2021 Moodle Pty Ltd <support@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_test extends \advanced_testcase {
+class auth_test extends \advanced_testcase {
     /**
      * Set up
      */
     public function setUp(): void {
+        global $DB, $SESSION;
+
         $this->resetAfterTest();
+
+        // IOMAD resolves the IdPs and the settings from the company of the login page.
+        $companyid = $DB->insert_record('company', (object) [
+            'name' => 'Test company',
+            'shortname' => 'testcompany',
+            'code' => '',
+            'city' => 'Perth',
+            'country' => 'AU',
+        ]);
+        \company::initialise_departments($companyid);
+        $SESSION->currenteditingcompany = $companyid;
     }
 
     /**
@@ -44,6 +57,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
         parent::tearDown();
         unset($SESSION->notifications);
         unset($SESSION->saml);
+        unset($SESSION->currenteditingcompany);
         unset($_GET['iomadsaml']);
     }
 
@@ -70,7 +84,8 @@ class auth_iomadsaml2_test extends \advanced_testcase {
         $data->forceunique = $unique;
         $data->signup = false;
         $data->visible = '0';
-        $data->categoryid = '0';
+        // IOMAD only returns fields which belong to an existing category.
+        $data->categoryid = $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category ' . $shortname])->id;
 
         $DB->insert_record('user_info_field', $data);
 
@@ -100,7 +115,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
         // exception message. This is needed to check $msg argument and stop
         // execution like original method does.
         $auth = $this->getMockBuilder(\auth_iomadsaml2\auth::class)
-            ->setMethods(['error_page'])->getMock();
+            ->onlyMethods(['error_page'])->getMock();
 
         $auth->expects($this->once())
             ->method('error_page')
@@ -672,13 +687,16 @@ class auth_iomadsaml2_test extends \advanced_testcase {
 
         // Checking that the events contain the expected values.
         $events = $sink->get_events();
-        $this->assertCount(3, $events);
+        $this->assertCount(4, $events);
         $event = array_pop($events);
         $this->assertInstanceOf('\core\event\user_loggedin', $event);
         $this->assertEquals($USER->id, $event->get_data()['objectid']);
         $event = array_pop($events);
         $this->assertInstanceOf('\core\event\user_updated', $event);
         $this->assertEquals($USER->id, $event->get_data()['objectid']);
+        $event = array_pop($events);
+        $this->assertInstanceOf('\core\event\user_password_updated', $event);
+        $this->assertEquals($USER->id, $event->get_data()['relateduserid']);
         $event = array_pop($events);
         $this->assertInstanceOf('\core\event\user_created', $event);
         $this->assertEquals($USER->id, $event->get_data()['objectid']);
@@ -803,7 +821,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
      *
      * @return array of testcases
      */
-    public function provider_should_login_redirect(): array {
+    public static function provider_should_login_redirect(): array {
         $midp = (new \moodle_url('/auth/iomadsaml2/selectidp.php'))->out();
         return [
             // Login normal, dual login on.
@@ -1019,7 +1037,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
      *
      * @return array
      */
-    public function provider_check_whitelisted_ip_redirect(): array {
+    public static function provider_check_whitelisted_ip_redirect(): array {
         return [
             'saml off, no ip, no redirect'              => ['off', '1.2.3.4', '', false],
             'saml not specified, junk, no redirect'     => [null, '1.2.3.4', 'qwer1234!@#qwer', false],
@@ -1034,7 +1052,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
      *
      * @return array
      */
-    public function provider_is_access_allowed(): array {
+    public static function provider_is_access_allowed(): array {
         return [
             '' => [[
                 ['uid' => 'test'], // User don't have groups attribute.
@@ -1226,7 +1244,8 @@ class auth_iomadsaml2_test extends \advanced_testcase {
         $pid = $DB->insert_record('user_info_field', [
             'shortname'  => $fieldname,
             'name'       => 'Test Field',
-            'categoryid' => 1,
+            // IOMAD only returns fields which belong to an existing category.
+            'categoryid' => $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category'])->id,
             'datatype'   => 'text'
         ]);
 
@@ -1258,7 +1277,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
      *
      * @return array of testcases
      */
-    public function provider_update_custom_user_profile_fields(): array {
+    public static function provider_update_custom_user_profile_fields(): array {
         return [
             [['testfield' => ['Test data']]],
             [['secondfield' => ['A different string']]],
@@ -1305,7 +1324,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
      *
      * @return array of testcases
      */
-    public function provider_missing_user_custom_profile_fields(): array {
+    public static function provider_missing_user_custom_profile_fields(): array {
         return array(
             array(['missingfield' => array('Test data')]),
             array(['secondfield' => array('A different string')]),
@@ -1344,7 +1363,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
      *
      * @return array of testcases
      */
-    public function provider_invalid_map_user_profile_fields(): array {
+    public static function provider_invalid_map_user_profile_fields(): array {
         return [
             [
                 ['field' => 'userame', 'mapping' => 'invalid'],

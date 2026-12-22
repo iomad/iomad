@@ -45,7 +45,8 @@ class mockiomadoidcclient extends \auth_iomadoidc\iomadoidcclient {
      * @param array $extraparams Additional parameters to send with the OIDC request.
      * @return array Array of request parameters.
      */
-    public function getauthrequestparams($promptlogin = false, array $stateparams = array(), array $extraparams = array()) {
-        return parent::getauthrequestparams($promptlogin, $stateparams);
+    public function getauthrequestparams($promptlogin = false, array $stateparams = array(), array $extraparams = array(),
+            bool $selectaccount = false) {
+        return parent::getauthrequestparams($promptlogin, $stateparams, $extraparams, $selectaccount);
     }
 }

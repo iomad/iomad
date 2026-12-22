@@ -1,5 +1,5 @@
 @javascript @theme_iomad
-Feature: Breadcrumbs navigation
+Feature: Breadcrumbs navigation (IOMAD)
   To navigate in iomad theme
   As an admin user
   I should see breadcrumbs

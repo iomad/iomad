@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadoidc;
+
 /**
  * JWT test cases.
  *
@@ -33,7 +35,7 @@ global $CFG;
  * @group auth_iomadoidc
  * @group office365
  */
-class auth_iomadoidc_jwt_testcase extends \advanced_testcase {
+class jwt_test extends \advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
      */
@@ -47,7 +49,7 @@ class auth_iomadoidc_jwt_testcase extends \advanced_testcase {
      *
      * @return array Array of arrays of test parameters.
      */
-    public function dataprovider_decode() {
+    public static function dataprovider_decode() {
         $tests = [];
 
         $tests['emptytest'] = [

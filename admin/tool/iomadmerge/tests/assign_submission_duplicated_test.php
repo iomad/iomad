@@ -53,31 +53,31 @@ class assign_submission_duplicated_test extends advanced_testcase {
         $this->assertEquals($duplicateddata->to_remove(), $expectedtoremove);
     }
 
-    public function remove_old_ignore_new_data_provider() {
+    public static function remove_old_ignore_new_data_provider() {
         return [
                 [
                         [],
                         [1 => 1],
-                        $this->get_assign_submission_new(1, 1111),
-                        $this->get_assign_submission_submitted(2, 2222)
+                        self::get_assign_submission_new(1, 1111),
+                        self::get_assign_submission_submitted(2, 2222)
                 ],
                 [
                         [],
                         [1 => 1],
-                        $this->get_assign_submission_new(1, 1111),
-                        $this->get_assign_submission_draft(2, 2222)
+                        self::get_assign_submission_new(1, 1111),
+                        self::get_assign_submission_draft(2, 2222)
                 ],
                 [
                         [],
                         [1 => 1],
-                        $this->get_assign_submission_new(1, 1111),
-                        $this->get_assign_submission_reopened(2, 2222)
+                        self::get_assign_submission_new(1, 1111),
+                        self::get_assign_submission_reopened(2, 2222)
                 ],
                 [
                         [],
                         [1 => 1],
-                        $this->get_assign_submission_new(1, 1111),
-                        $this->get_assign_submission_new(2, 2222)
+                        self::get_assign_submission_new(1, 1111),
+                        self::get_assign_submission_new(2, 2222)
                 ]
         ];
     }
@@ -108,25 +108,25 @@ class assign_submission_duplicated_test extends advanced_testcase {
         $this->assertEquals($duplicateddata->to_remove(), $expectedtoremove);
     }
 
-    public function update_old_and_remove_new_data_provider() {
+    public static function update_old_and_remove_new_data_provider() {
         return [
                 [
                         [1 => 1],
                         [2 => 2],
-                        $this->get_assign_submission_submitted(1, 1111),
-                        $this->get_assign_submission_new(2, 2222)
+                        self::get_assign_submission_submitted(1, 1111),
+                        self::get_assign_submission_new(2, 2222)
                 ],
                 [
                         [1 => 1],
                         [2 => 2],
-                        $this->get_assign_submission_draft(1, 1111),
-                        $this->get_assign_submission_new(2, 2222)
+                        self::get_assign_submission_draft(1, 1111),
+                        self::get_assign_submission_new(2, 2222)
                 ],
                 [
                         [1 => 1],
                         [2 => 2],
-                        $this->get_assign_submission_reopened(1, 1111),
-                        $this->get_assign_submission_new(2, 2222)
+                        self::get_assign_submission_reopened(1, 1111),
+                        self::get_assign_submission_new(2, 2222)
                 ],
         ];
     }
@@ -157,40 +157,40 @@ class assign_submission_duplicated_test extends advanced_testcase {
         $this->assertEquals($duplicateddata->to_remove(), $expectedtoremove);
     }
 
-    public function update_first_and_remove_last_data_provider() {
+    public static function update_first_and_remove_last_data_provider() {
 
         return [
                 [
                         [1 => 1],
                         [2 => 2],
-                        $this->get_assign_submission_submitted_by_date(1, 1111, 123456),
-                        $this->get_assign_submission_submitted_by_date(2, 2222, 987654)
+                        self::get_assign_submission_submitted_by_date(1, 1111, 123456),
+                        self::get_assign_submission_submitted_by_date(2, 2222, 987654)
                 ],
                 [
                         [1 => 1],
                         [2 => 2],
-                        $this->get_assign_submission_draft_by_date(1, 1111, 123456),
-                        $this->get_assign_submission_submitted_by_date(2, 2222, 987654)
+                        self::get_assign_submission_draft_by_date(1, 1111, 123456),
+                        self::get_assign_submission_submitted_by_date(2, 2222, 987654)
                 ],
                 [
                         [2 => 2],
                         [1 => 1],
-                        $this->get_assign_submission_submitted_by_date(1, 1111, 987654),
-                        $this->get_assign_submission_submitted_by_date(2, 2222, 123456)
+                        self::get_assign_submission_submitted_by_date(1, 1111, 987654),
+                        self::get_assign_submission_submitted_by_date(2, 2222, 123456)
                 ],
         ];
     }
 
-    private function get_assign_submission_submitted($id, $assignid) {
-        $anoldsubmittedassignsubmision = $this->get_assign_submission($id);
+    private static function get_assign_submission_submitted($id, $assignid) {
+        $anoldsubmittedassignsubmision = self::get_assign_submission($id);
         $anoldsubmittedassignsubmision->status = 'submitted';
         $anoldsubmittedassignsubmision->assignment = $assignid;
 
         return $anoldsubmittedassignsubmision;
     }
 
-    private function get_assign_submission_submitted_by_date($id, $assignid, $date) {
-        $anewsubmittedassignsubmission = $this->get_assign_submission($id);
+    private static function get_assign_submission_submitted_by_date($id, $assignid, $date) {
+        $anewsubmittedassignsubmission = self::get_assign_submission($id);
         $anewsubmittedassignsubmission->status = 'submitted';
         $anewsubmittedassignsubmission->assignment = $assignid;
         $anewsubmittedassignsubmission->timemodified = $date;
@@ -198,38 +198,38 @@ class assign_submission_duplicated_test extends advanced_testcase {
         return $anewsubmittedassignsubmission;
     }
 
-    private function get_assign_submission_new($id, $assignid) {
-        $anoldsubmittedassignsubmision = $this->get_assign_submission($id);
+    private static function get_assign_submission_new($id, $assignid) {
+        $anoldsubmittedassignsubmision = self::get_assign_submission($id);
         $anoldsubmittedassignsubmision->status = 'new';
         $anoldsubmittedassignsubmision->assignment = $assignid;
 
         return $anoldsubmittedassignsubmision;
     }
 
-    private function get_assign_submission_draft_by_date($id, $assignid, $date) {
-        $draft = $this->get_assign_submission_draft($id, $assignid);
+    private static function get_assign_submission_draft_by_date($id, $assignid, $date) {
+        $draft = self::get_assign_submission_draft($id, $assignid);
         $draft->timemodified = $date;
 
         return $draft;
     }
 
-    private function get_assign_submission_draft($id, $assignid) {
-        $anassignsubmissiondraft = $this->get_assign_submission($id);
+    private static function get_assign_submission_draft($id, $assignid) {
+        $anassignsubmissiondraft = self::get_assign_submission($id);
         $anassignsubmissiondraft->status = 'draft';
         $anassignsubmissiondraft->assignment = $assignid;
 
         return $anassignsubmissiondraft;
     }
 
-    private function get_assign_submission_reopened($id, $assignid) {
-        $anassignsubmissionreopened = $this->get_assign_submission($id);
+    private static function get_assign_submission_reopened($id, $assignid) {
+        $anassignsubmissionreopened = self::get_assign_submission($id);
         $anassignsubmissionreopened->status = 'reopened';
         $anassignsubmissionreopened->assignment = $assignid;
 
         return $anassignsubmissionreopened;
     }
 
-    private function get_assign_submission($id) {
+    private static function get_assign_submission($id) {
         $anewassignsubmision = new stdClass();
         $anewassignsubmision->id = $id;
         $anewassignsubmision->assignment = 123456;

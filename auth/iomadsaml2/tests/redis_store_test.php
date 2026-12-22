@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * Testcase class for auth/saml2 Redis store.
  *
@@ -31,7 +33,7 @@ use auth_iomadsaml2\redis_store;
  * @copyright  Copyright (c) 2017 Blackboard Inc. (http://www.blackboard.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_redis_store_testcase extends advanced_testcase {
+class redis_store_test extends \advanced_testcase {
 
     /**
      * @var null|\Redis

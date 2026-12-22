@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 
 /**
  * Unit tests for test data generator.
@@ -26,12 +28,15 @@
  * @copyright   2021 Moodle Pty Ltd <support@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class generator_testcase extends \advanced_testcase {
+class generator_test extends \advanced_testcase {
     /**
      * Set up
      */
     public function setUp(): void {
         $this->resetAfterTest();
+
+        // IOMAD resolves the site wide IdPs only for logged in users without a company.
+        $this->setAdminUser();
     }
 
     /**

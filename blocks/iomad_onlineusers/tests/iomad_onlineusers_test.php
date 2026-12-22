@@ -37,11 +37,33 @@ class iomad_onlineusers_test extends \advanced_testcase {
      * simulate various recent accesses.
      */
     protected function setUp(): void {
+        global $DB;
+
         parent::setUp();
 
         // Generate (simulated) recently logged-in users.
         $generator = $this->getDataGenerator()->get_plugin_generator('block_iomad_onlineusers');
         $this->data = $generator->create_logged_in_users();
+
+        // Users only see online users from their own company.
+        $companyid = $DB->insert_record('company', (object) [
+            'name' => 'Test company',
+            'shortname' => 'testcompany',
+            'code' => '',
+            'city' => 'Perth',
+            'country' => 'AU',
+        ]);
+        for ($i = 1; $i <= 12; $i++) {
+            $DB->insert_record('company_users', (object) [
+                'companyid' => $companyid,
+                'userid' => $this->data['user' . $i]->id,
+                'managertype' => 0,
+                'departmentid' => 0,
+            ]);
+        }
+
+        // Only users who can manage every company see online users without having a company.
+        $this->setAdminUser();
 
         // Confirm we have modified the site and requires reset.
         $this->resetAfterTest(true);

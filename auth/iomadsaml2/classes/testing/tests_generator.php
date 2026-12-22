@@ -60,6 +60,10 @@ trait tests_generator {
             $idprecord['activeidp'] = 1;
         }
 
+        if (!array_key_exists('companyid', $idprecord)) {
+            $idprecord['companyid'] = max(0, \iomad::get_my_companyid(\context_system::instance(), false));
+        }
+
         $recordid = $DB->insert_record('auth_iomadsaml2_idps', $idprecord);
         set_config('idpmetadata', $idprecord['metadataurl'], 'auth_iomadsaml2');
         if ($createfiles) {
