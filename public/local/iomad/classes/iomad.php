@@ -150,7 +150,7 @@ class iomad {
         } else if ($usercompanies = $DB->get_records(
             'local_iomad_company_users',
             ['userid' => $user->id],
-            'lastused DESC',
+            'COALESCE(lastused, 0) DESC, companyid DESC',
             'id,companyid')) {
             $usercompany = array_shift($usercompanies);
 
