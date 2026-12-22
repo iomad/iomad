@@ -22,7 +22,7 @@
  */
 
 $plugin->release  = '5.0.12 (Build: 20261112)';    // Human-friendly version name
-$plugin->version  = 2025123050;   // The (date) version of this plugin.
+$plugin->version  = 2025123150;   // The (date) version of this plugin.
 $plugin->requires = 2025041400;   // Requires this Moodle version.
 $plugin->component  = 'local_email';
 $plugin->dependencies = ['local_iomad' => 2025041400];
