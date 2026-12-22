@@ -26,7 +26,7 @@ class clioptions_test extends advanced_testcase {
 
     public function setUp(): void {
         global $CFG;
-        require_once("$CFG->dirroot/admin/tool/iomadmerge/lib/mergeusertool.php");
+        require_once("$CFG->dirroot/admin/tool/iomadmerge/lib/iomadmergeusertool.php");
         $this->resetAfterTest(true);
     }
 
@@ -84,7 +84,7 @@ class clioptions_test extends advanced_testcase {
 
         $mut = new IOMADMergeUserTool();
         list($success, $log, $logid) = $mut->merge($user_keep->id, $user_remove->id);
-        $this->assertFalse($this->hasOutput());
+        $this->assertSame('', $this->getActualOutputForAssertion());
 
         // Check $user_remove is suspended.
         $user_remove = $DB->get_record('user', array('id' => $user_remove->id));

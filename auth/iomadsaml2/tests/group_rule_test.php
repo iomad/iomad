@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * Testcase class for group_rule class.
  *
@@ -30,7 +32,7 @@
  * @copyright  Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_group_rule_test_testcase extends advanced_testcase {
+class group_rule_test extends \advanced_testcase {
 
     /**
      * Test we can get list of rules from config string.

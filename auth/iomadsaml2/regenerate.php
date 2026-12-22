@@ -47,7 +47,7 @@ if ($fromform = $mform->get_data()) {
     try {
         auth_iomadsaml2_process_regenerate_form($fromform);
         redirect(new moodle_url('/auth/iomadsaml2/cert.php'), get_string('success'), null, \core\output\notification::NOTIFY_SUCCESS);
-    } catch (saml2_exception $exception) {
+    } catch (iomadsaml2_exception $exception) {
         $error = $exception->getMessage() . $exception->getTraceAsString();
     }
 }

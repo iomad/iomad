@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * SAML2 SP metadata tests.
  *
@@ -22,7 +24,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use auth_iomadsaml2\admin\saml2_settings;
+use auth_iomadsaml2\admin\iomadsaml2_settings;
 use auth_iomadsaml2\admin\setting_idpmetadata;
 
 defined('MOODLE_INTERNAL') || die();
@@ -34,7 +36,7 @@ require_once(__DIR__ . '/../locallib.php');
  * @copyright  Brendan Heywood <brendan@catalyst-au.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_locallib_testcase extends advanced_testcase {
+class locallib_test extends \advanced_testcase {
     /**
      * Regression test for Issue 132.
      */
@@ -73,7 +75,7 @@ class auth_iomadsaml2_locallib_testcase extends advanced_testcase {
 
         $rawxml = auth_iomadsaml2_get_sp_metadata();
 
-        $xml = new SimpleXMLElement($rawxml);
+        $xml = new \SimpleXMLElement($rawxml);
         $xml->registerXPathNamespace('md',   'urn:oasis:names:tc:SAML:2.0:metadata');
         $xml->registerXPathNamespace('mdui', 'urn:oasis:names:tc:SAML:metadata:ui');
 
@@ -126,7 +128,7 @@ class auth_iomadsaml2_locallib_testcase extends advanced_testcase {
             create_certificates($auth);
             // Fail if the exception is not thrown.
             $this->fail();
-        } catch (\saml2_exception $e) {
+        } catch (\iomadsaml2_exception $e) {
             $this->assertFalse(file_exists($auth->certcrt));
         }
     }

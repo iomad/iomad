@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 /**
  * Testcase class for metadata_refresh task class.
  *
@@ -32,7 +34,7 @@ use auth_iomadsaml2\task\metadata_refresh;
  * @copyright  Copyright (c) 2017 Blackboard Inc. (http://www.blackboard.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_metadata_refresh_testcase extends advanced_testcase {
+class metadata_refresh_test extends \advanced_testcase {
 
     /** @var \Prophecy\Prophet */
     protected $prophet;
@@ -202,7 +204,7 @@ XML;
         $parser->get_entityid()->willReturn('Some id');
         $parser->get_idpdefaultname()->willReturn('Default name');
         $md5 = md5('Some id');
-        $writer->write($md5 . '.idp.xml', 'somexml')->willThrow(new coding_exception('Metadata write failed: some error'));
+        $writer->write($md5 . '.idp.xml', 'somexml')->willThrow(new \coding_exception('Metadata write failed: some error'));
         $refreshtask->execute();
     }
 }

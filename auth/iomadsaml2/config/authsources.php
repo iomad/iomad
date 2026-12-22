@@ -36,7 +36,8 @@ if (!empty($SESSION->iomadsaml2idp) && array_key_exists($SESSION->iomadsaml2idp,
     $idpentityid = $iomadsaml2auth->metadataentities[$SESSION->iomadsaml2idp]->entityid;
 } else {
     // Case for specifying no $SESSION IdP, select the first configured IdP as the default.
-    $idpentityid = reset($iomadsaml2auth->metadataentities)->entityid;
+    $defaultidp = reset($iomadsaml2auth->metadataentities);
+    $idpentityid = $defaultidp ? $defaultidp->entityid : null;
 }
 
 $defaultspentityid = "$baseurl/auth/iomadsaml2/sp/metadata.php";

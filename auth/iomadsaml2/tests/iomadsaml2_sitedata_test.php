@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace auth_iomadsaml2;
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/../_autoload.php');
@@ -26,11 +28,11 @@ require_once(__DIR__ . '/../_autoload.php');
  * @copyright   2018 Catalyst IT Australia {@link http://www.catalyst-au.net}
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_iomadsaml2_sitedata_test extends advanced_testcase {
+class iomadsaml2_sitedata_test extends \advanced_testcase {
     public function test_it_creates_the_directory_if_it_does_not_exist() {
         global $CFG;
 
-        $expected = "{$CFG->dataroot}/saml2";
+        $expected = "{$CFG->dataroot}/iomadsaml2";
         self::assertFalse(file_exists($expected));
 
         /** @var auth_plugin_iomadsaml2 $iomadsaml2 */

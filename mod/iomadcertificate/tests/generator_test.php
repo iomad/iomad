@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace mod_iomadcertificate;
+
 /**
  * IOMAD certificate activity
  *
@@ -27,7 +29,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-class mod_iomadcertificate_generator_testcase extends advanced_testcase {
+class generator_test extends \advanced_testcase {
     public function test_generator() {
         global $DB;
 
@@ -52,7 +54,7 @@ class mod_iomadcertificate_generator_testcase extends advanced_testcase {
         $this->assertEquals('iomadcertificate', $cm->modname);
         $this->assertEquals($course->id, $cm->course);
 
-        $context = context_module::instance($cm->id);
+        $context = \context_module::instance($cm->id);
         $this->assertEquals($iomadcertificate->cmid, $context->instanceid);
     }
 }

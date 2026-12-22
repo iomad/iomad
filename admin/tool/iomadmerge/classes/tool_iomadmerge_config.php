@@ -63,6 +63,16 @@ class tool_iomadmerge_config {
     private $config;
 
     /**
+     * @var bool roll back the transaction at the end of the merge.
+     */
+    public $alwaysRollback;
+
+    /**
+     * @var bool print the database queries.
+     */
+    public $debugdb;
+
+    /**
      * Private constructor for the singleton.
      */
     private function __construct() {

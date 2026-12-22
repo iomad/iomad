@@ -14,15 +14,16 @@
 }
 
 .card-block .alert {
-    padding: 0.5rem 1rem !important;
+    padding: 0.5rem 1rem !important; /* stylelint-disable-line declaration-no-important */
 }
 
-.card-block .coursetitle, .card-block .learningpathtitle {
+.card-block .coursetitle,
+.card-block .learningpathtitle {
     font-size: 1.171875rem;
 }
 
 .lpgrouprow {
-    margin: 10px!important;
+    margin: 10px !important; /* stylelint-disable-line declaration-no-important */
 }
 
 .lpprogresscol {
@@ -67,5 +68,5 @@
 }
 
 #iomad_learningpaths .bg-none {
-    background-color: #666 !important;
+    background-color: #666 !important; /* stylelint-disable-line declaration-no-important */
 }
