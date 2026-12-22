@@ -105,6 +105,11 @@ class observer {
         $data = $event->get_data();
         $userid = $data['relateduserid'];
 
+        // Is there already a record?  There can only be one for each user.
+        if ($DB->record_exists('local_report_user_logins', ['userid' => $userid])) {
+            return true;
+        }
+
         // Add the user.
         $user = $DB->get_record('user', ['id' => $userid]);
         $DB->insert_record('local_report_user_logins', ['userid' => $user->id,
