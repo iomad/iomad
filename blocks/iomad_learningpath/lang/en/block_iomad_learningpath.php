@@ -54,3 +54,9 @@ $string['templatelearningpathnotsyncedwhileduedateispassed'] = 'Learning paths w
 $string['templatelearningpathnotsyncedwhilehidden'] = 'Learning path will not be synchronised while this template is hidden.';
 $string['userassigned'] = 'User assigned to learning path';
 $string['userunassigned'] = 'User removed from learning path';
+
+// Privacy.
+$string['privacy:metadata'] = 'The IOMAD learning path block only shows data stored in other locations.';
+
+// Events.
+$string['sectiondeleted'] = 'Learning path section deleted';

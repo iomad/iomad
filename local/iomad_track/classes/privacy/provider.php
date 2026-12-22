@@ -147,7 +147,7 @@ class provider implements
                 if ($certinfos = $DB->get_records('local_iomad_track_certs', array('trackid' => $track->id))) {
                     foreach ($certinfos as $certinfo) {
                         // Export the track info
-                        $trackout->certs[$cert->id] = $certinfo;
+                        $trackout->certs[$certinfo->id] = $certinfo;
                         //writer::with_context($context)->export_data([], $certinfo);
                     }
                 }
@@ -163,54 +163,11 @@ class provider implements
      * @param \context $context the context to delete in.
      */
     public static function delete_data_for_all_users_in_context(\context $context) {
-        global $DB, $CFG;
-
-        if (empty($context)) {
-            return;
-        }
-
         if (!$context instanceof context_user) {
             return;
         }
 
-        // Get the track records.
-        $trackrecs = $DB->get_records('local_iomad_track', ['userid' => $context->instanceid]);
-        foreach ($trackrecs as $trackrec) {
-            $usercontext = context_user::instance($trackrec->userid);
-            // Get the certs.
-            if ($certs = $DB->get_records('local_iomad_track_certs', ['trackid' => $trackrec->id])) {
-                // Delete the files.
-                require_once($CFG->libdir . '/filelib.php');
-                foreach ($certs as $cert) {
-                    continue;
-                    if ($file = $DB->get_record(
-                        'files',
-                        [
-                            'component' => 'local_iomad_track',
-                            'itemid' => $cert->trackid,
-                            'filename' => $cert->filename,
-                        ])) {
-                        $filedir1 = substr($file->contenthash,0,2);
-                        $filedir2 = substr($file->contenthash,2,2);
-                        $filepath = $CFG->dataroot . '/filedir/' .
-                                    $filedir1 . '/' . $filedir2 .
-                                    '/' . $file->contenthash;
-                        fulldelete($filepath);
-                    }
-                }
-                $DB->delete_records('local_iomad_track_certs', ['id' => $cert->id]);
-                $DB->delete_records(
-                    'files',
-                    [
-                        'component' => 'local_iomad_track',
-                        'contextid' => $usercontext->id,
-                    ]
-                );
-            }
-
-            // Delete the track record.
-            $DB->delete_records('local_iomad_track', ['id' => $trackrec->id]);
-        }
+        self::delete_user_tracks($context->instanceid);
     }
 
     /**
@@ -219,50 +176,12 @@ class provider implements
      * @param approved_contextlist $contextlist a list of contexts approved for deletion.
      */
     public static function delete_data_for_user(approved_contextlist $contextlist) {
-        global $CFG, $DB;
-
         if (empty($contextlist->count())) {
             return;
         }
 
         $userid = $contextlist->get_user()->id;
-        $trackrecs = $DB->get_records('local_iomad_track', ['userid' => $userid]);
-        foreach ($trackrecs as $trackrec) {
-            $usercontext = context_user::instance($trackrec->userid);
-            // Get the certs.
-            if ($certs = $DB->get_records('local_iomad_track_certs', ['trackid' => $trackrec->id])) {
-                // Delete the files.
-                require_once($CFG->libdir . '/filelib.php');
-                foreach ($certs as $cert) {
-                    continue;
-                    if ($file = $DB->get_record(
-                        'files',
-                        [
-                            'component' => 'local_iomad_track',
-                            'itemid' => $cert->trackid,
-                            'filename' => $cert->filename,
-                        ])) {
-                        $filedir1 = substr($file->contenthash,0,2);
-                        $filedir2 = substr($file->contenthash,2,2);
-                        $filepath = $CFG->dataroot . '/filedir/' .
-                                    $filedir1 . '/' . $filedir2 .
-                                    '/' . $file->contenthash;
-                        fulldelete($filepath);
-                    }
-                }
-                $DB->delete_records('local_iomad_track_certs', ['id' => $cert->id]);
-                $DB->delete_records(
-                    'files',
-                    [
-                        'component' => 'local_iomad_track',
-                        'contextid' => $usercontext->id,
-                    ]
-                );
-            }
-
-            // Delete the track record.
-            $DB->delete_records('local_iomad_track', ['id' => $trackrec->id]);
-        }
+        self::delete_user_tracks($userid);
     }
 
     /**
@@ -278,7 +197,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 
@@ -298,53 +217,35 @@ class provider implements
      * @param approved_userlist $userlist The approved context and user information to delete information for.
      */
     public static function delete_data_for_users(approved_userlist $userlist) {
-        global $CFG, $DB;
-
         $context = $userlist->get_context();
 
         if (!$context instanceof context_user) {
             return;
         }
 
-        $userids = $userlist->get_userids();
-        list($usersql, $params) = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
-
-        $trackrecs = $DB->get_records_select('local_iomad_track', "users {$usersql}", $params);
-        foreach ($trackrecs as $trackrec) {
-            $usercontext = context_user::instance($trackrec->userid);
-            // Get the certs.
-            if ($certs = $DB->get_records('local_iomad_track_certs', ['trackid' => $trackrec->id])) {
-                // Delete the files.
-                require_once($CFG->libdir . '/filelib.php');
-                foreach ($certs as $cert) {
-                    continue;
-                    if ($file = $DB->get_record(
-                        'files',
-                        [
-                            'component' => 'local_iomad_track',
-                            'itemid' => $cert->trackid,
-                            'filename' => $cert->filename,
-                        ])) {
-                        $filedir1 = substr($file->contenthash,0,2);
-                        $filedir2 = substr($file->contenthash,2,2);
-                        $filepath = $CFG->dataroot . '/filedir/' .
-                                    $filedir1 . '/' . $filedir2 .
-                                    '/' . $file->contenthash;
-                        fulldelete($filepath);
-                    }
-                }
-                $DB->delete_records('local_iomad_track_certs', ['id' => $cert->id]);
-                $DB->delete_records(
-                    'files',
-                    [
-                        'component' => 'local_iomad_track',
-                        'contextid' => $usercontext->id,
-                    ]
-                );
-            }
-
-            // Delete the track record.
-            $DB->delete_records('local_iomad_track', ['id' => $trackrec->id]);
+        foreach ($userlist->get_userids() as $userid) {
+            self::delete_user_tracks($userid);
         }
+    }
+
+    /**
+     * Delete all of the completion records of a user, along with the stored certificates.
+     *
+     * @param int $userid
+     */
+    private static function delete_user_tracks(int $userid): void {
+        global $DB;
+
+        $fs = get_file_storage();
+        $usercontext = context_user::instance($userid, IGNORE_MISSING);
+
+        $trackids = $DB->get_fieldset_select('local_iomad_track', 'id', 'userid = :userid', ['userid' => $userid]);
+        foreach ($trackids as $trackid) {
+            if ($usercontext) {
+                $fs->delete_area_files($usercontext->id, 'local_iomad_track', 'issue', $trackid);
+            }
+            $DB->delete_records('local_iomad_track_certs', ['trackid' => $trackid]);
+        }
+        $DB->delete_records('local_iomad_track', ['userid' => $userid]);
     }
 }

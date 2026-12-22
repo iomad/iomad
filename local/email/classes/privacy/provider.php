@@ -36,7 +36,6 @@ use \core_privacy\local\request\approved_userlist;
 use \core_privacy\local\request\writer;
 use \context_system;
 use \context_user;
-use core_user;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -53,7 +52,7 @@ class provider implements
      */
     public static function get_metadata(collection $collection) : collection {
         $collection->add_database_table(
-            'local_email',
+            'email',
             [
                 'id' => 'privacy:metadata:local_email:id',
                 'templatename' => 'privacy:metadata:local_email:templatename',
@@ -63,7 +62,7 @@ class provider implements
                 'courseid' => 'privacy:metadata:local_email:courseid',
                 'userid' => 'privacy:metadata:local_email:userid',
                 'invoiceid' => 'privacy:metadata:local_email:invoiceid',
-                'classroomid' => 'privacy:metadata:local_email:senderid',
+                'senderid' => 'privacy:metadata:local_email:senderid',
                 'headers' => 'privacy:metadata:local_email:headers',
             ],
             'privacy:metadata:local_email'
@@ -117,7 +116,7 @@ class provider implements
                      OR " . $DB->sql_like('headers', ':email');
         $params = array('userid' => $user->id,
                         'senderid' => $user->id,
-                        'email' => $user->email);
+                        'email' => '%' . $DB->sql_like_escape($user->email) . '%');
         if ($emails = $DB->get_records_sql($emailsql, $params)) {
             $emailsout = (object) [];
             foreach ($emails as $id => $email) {
@@ -142,32 +141,11 @@ class provider implements
      * @param \context $context the context to delete in.
      */
     public static function delete_data_for_all_users_in_context(\context $context) {
-        global $DB;
-
-        if (empty($context)) {
-            return;
-        }
-
         if (!$context instanceof context_user) {
             return;
         }
 
-        // Get the user from the context.
-        $user = core_user::get_user($context->instanceid);
-
-        // Get any received, sent or cc'd emails.
-        $emailsql = "SELECT * FROM {email}
-                     WHERE userid = :userid
-                     OR senderid = :senderid
-                     OR " . $DB->sql_like('headers', ':email');
-        $params = ['userid' => $user->id,
-                   'senderid' => $user->id,
-                   'email' => '%' . $user->email . '%'];
-        if ($emails = $DB->get_records_sql($emailsql, $params)) {
-            foreach ($emails as $email){
-                $DB->delete_records('email', ['id' => $email->id]);
-            }
-        }
+        self::delete_user_emails($context->instanceid);
     }
 
     /**
@@ -176,25 +154,12 @@ class provider implements
      * @param approved_contextlist $contextlist a list of contexts approved for deletion.
      */
     public static function delete_data_for_user(approved_contextlist $contextlist) {
-        global $DB;
-
         if (empty($contextlist->count())) {
             return;
         }
 
-        $user = $contextlist->get_user();
-        $emailsql = "SELECT * FROM {email}
-                     WHERE userid = :userid
-                     OR senderid = :senderid
-                     OR " . $DB->sql_like('headers', ':email');
-        $params = ['userid' => $user->id,
-                   'senderid' => $user->id,
-                   'email' => '%' . $user->email . '%'];
-        if ($emails = $DB->get_records_sql($emailsql, $params)) {
-            foreach ($emails as $email){
-                $DB->delete_records('email', ['id' => $email->id]);
-            }
-        }
+        $userid = $contextlist->get_user()->id;
+        self::delete_user_emails($userid);
     }
 
     /**
@@ -210,7 +175,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 
@@ -230,33 +195,34 @@ class provider implements
      * @param approved_userlist $userlist The approved context and user information to delete information for.
      */
     public static function delete_data_for_users(approved_userlist $userlist) {
-        global $DB;
-
         $context = $userlist->get_context();
 
         if (!$context instanceof context_user) {
             return;
         }
 
-        $userids = $userlist->get_userids();
-
-        foreach ($userids as $userid) {
-            // Get the user from the context.
-            $user = core_user::get_user($userid);
-
-            // Get any received, sent or cc'd emails.
-            $emailsql = "SELECT * FROM {email}
-                        WHERE userid = :userid
-                        OR senderid = :senderid
-                        OR " . $DB->sql_like('headers', ':email');
-            $params = ['userid' => $user->id,
-                       'senderid' => $user->id,
-                       'email' => '%' . $user->email . '%'];
-            if ($emails = $DB->get_records_sql($emailsql, $params)) {
-                foreach ($emails as $email){
-                    $DB->delete_records('email', ['id' => $email->id]);
-                }
-            }
+        foreach ($userlist->get_userids() as $userid) {
+            self::delete_user_emails($userid);
         }
+    }
+
+    /**
+     * Delete all of the emails received by, sent by or copied to a user.
+     *
+     * @param int $userid
+     */
+    private static function delete_user_emails(int $userid): void {
+        global $DB;
+
+        $select = 'userid = :userid OR senderid = :senderid';
+        $params = ['userid' => $userid, 'senderid' => $userid];
+
+        $email = $DB->get_field('user', 'email', ['id' => $userid]);
+        if (!empty($email)) {
+            $select .= ' OR ' . $DB->sql_like('headers', ':email');
+            $params['email'] = '%' . $DB->sql_like_escape($email) . '%';
+        }
+
+        $DB->delete_records_select('email', $select, $params);
     }
 }

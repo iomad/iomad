@@ -33,9 +33,7 @@ use core_privacy\local\request\deletion_criteria;
 use core_privacy\local\request\helper;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
-use context_system;
 use context_module;
-use context_user;
 
 /**
  * Privacy Subsystem implementation for mod_trainingevent.
@@ -68,6 +66,7 @@ class provider implements
                 'trainingeventid' => 'privacy:metadata:trainingeventid:trainingeventid',
                 'id' => 'privacy:metadata:trainingeventid:id',
                 'userid' => 'privacy:metadata:trainingeventid:userid',
+                'booking_notes' => 'privacy:metadata:trainingeventid:booking_notes',
             ],
             'privacy:metadata:trainingevent_users'
         );
@@ -143,25 +142,21 @@ class provider implements
 
         $user = $contextlist->get_user();
 
-        list($contextsql, $contextparams) = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
+        foreach ($contextlist->get_contexts() as $context) {
+            if (!$trainingeventid = self::get_trainingeventid($context)) {
+                continue;
+            }
 
-        $sql = "SELECT cm.id AS cmid
-                  FROM {context} c
-            INNER JOIN {course_modules} cm ON cm.id = c.instanceid
-            INNER JOIN {trainingevent} te ON te.id = cm.instance
-            INNER JOIN {trainingevent_users} tu ON tu.trainingeventid = te.id
-                 WHERE c.id {$contextsql}
-                       AND tu.userid = :userid
-              ORDER BY cm.id";
-
-        $params = ['userid' => $user->id] + $contextparams;
-
-        $trainingevents = $DB->get_recordset_sql($sql, $params);
-        $trainingeventsout = (object) [];
-        $trainingeventsout->trainingevents = $trainingevents;
-        writer::with_context($context)->export_data([get_string('pluginname', 'trainingevent')], $trainingevent);
-        $trainintevents->close();
-
+            $bookings = $DB->get_records(
+                'trainingevent_users',
+                ['trainingeventid' => $trainingeventid, 'userid' => $user->id],
+                'id',
+                'id, trainingeventid, booking_notes, waitlisted, approved'
+            );
+            if ($bookings) {
+                self::export_trainingevent_data_for_user(['bookings' => array_values($bookings)], $context, $user);
+            }
+        }
     }
 
     /**
@@ -193,15 +188,9 @@ class provider implements
     public static function delete_data_for_all_users_in_context(\context $context) {
         global $DB;
 
-        if (empty($context)) {
-            return;
+        if ($trainingeventid = self::get_trainingeventid($context)) {
+            $DB->delete_records('trainingevent_users', ['trainingeventid' => $trainingeventid]);
         }
-
-        if (!$context instanceof context_user) {
-            return;
-        }
-
-        $DB->delete_records('trainingevent_users', ['userid' => $context->instanceid]);
     }
 
     /**
@@ -218,8 +207,9 @@ class provider implements
 
         $userid = $contextlist->get_user()->id;
         foreach ($contextlist->get_contexts() as $context) {
-            $instanceid = $DB->get_field('course_modules', 'instance', ['id' => $context->instanceid], MUST_EXIST);
-            $DB->delete_records('trainingevent_users', ['trainingeventid' => $instanceid, 'userid' => $userid]);
+            if ($trainingeventid = self::get_trainingeventid($context)) {
+                $DB->delete_records('trainingevent_users', ['trainingeventid' => $trainingeventid, 'userid' => $userid]);
+            }
         }
     }
     /**
@@ -249,5 +239,20 @@ class provider implements
         $select = "trainingeventid = :trainingeventid AND userid $usersql";
         $params = ['trainingeventid' => $cm->instance] + $userparams;
         $DB->delete_records_select('trainingevent_users', $select, $params);
+    }
+
+    /**
+     * Get the ID of the training event a context belongs to.
+     *
+     * @param \context $context
+     * @return int 0 if this is not the context of an existing training event.
+     */
+    private static function get_trainingeventid(\context $context): int {
+        if (!$context instanceof context_module) {
+            return 0;
+        }
+
+        $cm = get_coursemodule_from_id('trainingevent', $context->instanceid);
+        return $cm ? (int) $cm->instance : 0;
     }
 }

@@ -90,3 +90,14 @@ $string['showprogress_desc'] = 'Show progress in learning plans';
 $string['shortname'] = 'Shortname';
 $string['toomanyprospectiveusers'] = 'Too many prospective users. Specify a filter';
 $string['untitledgroup'] = 'Untitled section';
+
+// Privacy.
+$string['privacy:metadata:templates'] = 'The learning paths linked to the learning plan templates';
+$string['privacy:metadata:templates:pathid'] = 'The learning path ID';
+$string['privacy:metadata:templates:templateid'] = 'The learning plan template ID';
+$string['privacy:metadata:templates:timecreated'] = 'The time the link was created';
+$string['privacy:metadata:templates:timemodified'] = 'The time the link was last modified';
+$string['privacy:metadata:templates:usermodified'] = 'The ID of the user who last modified the link';
+$string['privacy:metadata:users'] = 'The users assigned to the learning paths';
+$string['privacy:metadata:users:pathid'] = 'The ID of the learning path the user is assigned to';
+$string['privacy:metadata:users:userid'] = 'The ID of the user assigned to the learning path';
