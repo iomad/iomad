@@ -208,7 +208,7 @@ class company_uploaduser_form2 extends company_moodleform {
         // Get the department list.
         $company = new company($companyid);
         $companycontext = $company->context;
-        $companymanualcourses = $company->get_menu_courses(true, true);;
+        $companymanualcourses = self::add_course_shortnames($company->get_menu_courses(true, true));
         $parentlevel = company::get_company_parentnode($companyid);
         $output->display_tree_selector_form($company, $mform, 0, '', false, false);
 

@@ -33,7 +33,7 @@ abstract class company_course_selector_base extends course_selector_base {
     protected $companycontext;
 
     //overridden to include the sortorder field
-    protected $requiredfields = array('id', 'fullname', 'shortname', 'sortorder');
+    protected $requiredfields = array('id', 'fullname', 'sortorder', 'shortname');
 
     public function __construct($name, $options) {
         $this->companyid  = $options['companyid'];
@@ -63,7 +63,7 @@ abstract class company_course_selector_base extends course_selector_base {
                 $context = context_course::instance($id);
                 if (count_enrolled_users($context) > 0) {
                     $courselist[ $id ]->hasenrollments = true;
-                    $courselist[ $id ]->fullname = $course->fullname . "(" . $strhasenrollments .")";
+                    $courselist[ $id ]->fullname = $course->fullname . " (" . $strhasenrollments .")";
                     $this->hasenrollments = true;
                 }
             }
@@ -74,7 +74,7 @@ abstract class company_course_selector_base extends course_selector_base {
                 if ($companygroup = company::get_company_group($this->companyid, $id)) {
                     if ($DB->get_records('groups_members', array('groupid' => $companygroup->id))) {
                         $courselist[ $id ]->hasenrollments = true;
-                        $courselist[ $id ]->fullname = $course->fullname . "(" . $strsharedhasenrollments .")";
+                        $courselist[ $id ]->fullname = $course->fullname . " (" . $strsharedhasenrollments .")";
                         $this->hasenrollments = true;
                     }
                 }
@@ -91,21 +91,7 @@ abstract class company_course_selector_base extends course_selector_base {
                 $courseid = $DB->get_field('companylicense_users', 'licensecourseid', ['id' => $id]);
             }
             if ($DB->get_record('course', ['id' => $courseid, 'visible' => 0])) {
-                $allcourses[$id]->fullname = $course->fullname . "(" . get_string('hidden', 'badges') . ")";
-            }
-        }
-    }
-
-    /**
-     * Prefix each course fullname with [shortname] to disambiguate courses
-     * sharing the same fullname across different companies (multi-company context).
-     *
-     * @param array $courselist list of course objects passed by reference
-     */
-    protected function prefix_shortname(&$courselist) {
-        foreach ($courselist as $id => $course) {
-            if (!empty($course->shortname)) {
-                $courselist[$id]->fullname = '[' . $course->shortname . '] ' . $course->fullname;
+                $allcourses[$id]->fullname = $course->fullname . " (" . get_string('hidden', 'badges') . ")";
             }
         }
     }
@@ -124,6 +110,13 @@ abstract class company_course_selector_base extends course_selector_base {
                                                               'licensecourseid' => $course->id))) {
                 $licensecourses[$id]->fullname = $course->fullname . '*';
             }
+        }
+    }
+
+    protected function process_shortname(&$allcourses) {
+
+        foreach ($allcourses as $id => $course) {
+            $allcourses[$id]->fullname = $course->fullname . " (" . $course->shortname . ")";
         }
     }
 }
@@ -263,10 +256,9 @@ class current_company_course_selector extends company_course_selector_base {
         }
 
         // Have any of the courses got enrollments?
+        $this->process_shortname($availablecourses);
         $this->process_enrollments($availablecourses);
         $this->process_hidden_courses($availablecourses);
-        // Prefix course names with [shortname] to disambiguate in multi-company context.
-        $this->prefix_shortname($availablecourses);
 
         // Set up empty return.
         $coursearray = array();
@@ -396,6 +388,7 @@ class all_department_course_selector extends company_course_selector_base {
         if (empty($availablecourses) && empty($globalcourses)) {
             return array();
         }
+        $this->process_shortname($availablecourses);
         $this->process_hidden_courses($availablecourses);
 
         // Set up empty return.
@@ -562,10 +555,9 @@ class potential_company_course_selector extends company_course_selector_base {
         }
 
         // Have any of the courses got enrollments?
+        $this->process_shortname($availablecourses);
         $this->process_enrollments($availablecourses);
         $this->process_hidden_courses($availablecourses);
-        // Prefix course names with [shortname] to disambiguate in multi-company context.
-        $this->prefix_shortname($availablecourses);
 
         if ($search) {
             $groupname = get_string('potcoursesmatching', 'block_iomad_company_admin', $search);
@@ -687,6 +679,7 @@ class potential_subdepartment_course_selector extends company_course_selector_ba
         }
 
         // Have any of the courses got enrollments?
+        $this->process_shortname($availablecourses);
         $this->process_enrollments($sanitisedcourses);
         $this->process_hidden_courses($availablecourses);
 
@@ -734,6 +727,7 @@ class any_course_selector extends company_course_selector_base {
         if (empty($availablecourses)) {
             return array();
         }
+        $this->process_shortname($availablecourses);
         $this->process_hidden_courses($availablecourses);
 
         if ($search) {
@@ -824,6 +818,7 @@ class current_user_course_selector extends company_course_selector_base {
                     unset($coursearray[$courseid]);
                 }
             }
+            $this->process_shortname($coursearray);
             $this->process_hidden_courses($coursearray);
 
             return array($groupname => $coursearray);
@@ -1002,6 +997,7 @@ class potential_user_course_selector extends company_course_selector_base {
         if (empty($availablecourses)) {
             return array();
         }
+        $this->process_shortname($availablecourses);
         $this->process_hidden_courses($availablecourses);
 
         if ($search) {
@@ -1062,7 +1058,8 @@ class current_user_license_course_selector extends company_course_selector_base 
         $params['userid'] = $this->user->id;
         $params['licenseid'] = $this->licenseid;
 
-        $fields      = 'SELECT clu.id, c.fullname ';
+        // The id is the one of the allocated license. Do not add the id of the course, which would replace it.
+        $fields      = 'SELECT clu.id, c.fullname, c.shortname ';
         $countfields = 'SELECT COUNT(clu.id)';
 
         $sql = " FROM {course} c,
@@ -1087,6 +1084,7 @@ class current_user_license_course_selector extends company_course_selector_base 
         if (empty($availablecourses)) {
             return array();
         }
+        $this->process_shortname($availablecourses);
         $this->process_license_allocations($availablecourses, $this->user->id);
         $this->process_hidden_courses($availablecourses, true);
 
@@ -1291,6 +1289,7 @@ class potential_user_license_course_selector extends company_course_selector_bas
         if (empty($availablecourses)) {
             return array();
         }
+        $this->process_shortname($availablecourses);
         $this->process_hidden_courses($availablecourses);
 
         if ($search) {

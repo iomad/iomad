@@ -30,6 +30,7 @@ use core_user;
 use core_text;
 use company;
 use iomad;
+use company_moodleform;
 use company_user;
 use moodleform;
 use html_writer;
@@ -124,7 +125,7 @@ class user_edit_form extends moodleform {
             $departmentid = $this->departmentid;
         }
         $this->userdepartment = $userhierarchylevel;
-        $this->companycourses = $this->company->get_menu_courses(true, true);
+        $this->companycourses = company_moodleform::add_course_shortnames($this->company->get_menu_courses(true, true));
         unset($this->companycourses[0]);
         $this->context = context_coursecat::instance($CFG->defaultrequestcategory);
 
