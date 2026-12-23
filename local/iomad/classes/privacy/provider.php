@@ -155,18 +155,11 @@ class provider implements
      * @param \context $context the context to delete in.
      */
     public static function delete_data_for_all_users_in_context(\context $context) {
-        global $DB;
-
-        if (empty($context)) {
-            return;
-        }
-
         if (!$context instanceof context_user) {
             return;
         }
 
-        $DB->delete_records('company_users', ['userid' => $context->instanceid]);
-        $DB->set_field('companylicense_users', 'userid', '-1', ['userid' => $context->instanceid]);
+        self::delete_user_companies($context->instanceid);
     }
 
     /**
@@ -175,15 +168,12 @@ class provider implements
      * @param approved_contextlist $contextlist a list of contexts approved for deletion.
      */
     public static function delete_data_for_user(approved_contextlist $contextlist) {
-        global $DB;
-
         if (empty($contextlist->count())) {
             return;
         }
 
         $userid = $contextlist->get_user()->id;
-        $DB->delete_records('company_users', ['userid' => $userid]);
-        $DB->set_field('companylicense_users', 'userid', '-1', ['userid' => $userid]);
+        self::delete_user_companies($userid);
     }
 
     /**
@@ -199,7 +189,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 
@@ -219,25 +209,27 @@ class provider implements
      * @param approved_userlist $userlist The approved context and user information to delete information for.
      */
     public static function delete_data_for_users(approved_userlist $userlist) {
-        global $DB;
-
         $context = $userlist->get_context();
 
         if (!$context instanceof context_user) {
             return;
         }
 
-        $userids = $userlist->get_userids();
-        list($usersql, $params) = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
-        $select = "userid {$usersql}";
+        foreach ($userlist->get_userids() as $userid) {
+            self::delete_user_companies($userid);
+        }
+    }
 
-        $DB->delete_records_select('company_users', $select, $params);
-        $DB->set_field_select(
-            'companylicense_users',
-            'userid',
-            '-1',
-            "userid {$usersql}",
-            $params
-        );
+    /**
+     * Remove a user from their companies and anonymise their license allocations.
+     *
+     * @param int $userid
+     */
+    private static function delete_user_companies(int $userid): void {
+        global $DB;
+
+        $DB->delete_records('company_users', ['userid' => $userid]);
+        // The allocation is kept, as it counts as a used license slot.
+        $DB->set_field('companylicense_users', 'userid', -1, ['userid' => $userid]);
     }
 }

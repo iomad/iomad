@@ -25,7 +25,7 @@
 
 // NOTE: no MOODLE_INTERNAL test here, this file may be required by behat before including /config.php.
 
-use auth_iomadsaml2\admin\saml2_settings;
+use auth_iomadsaml2\admin\iomadsaml2_settings;
 use auth_iomadsaml2\task\metadata_refresh;
 use Behat\Behat\Hook\Scope\AfterStepScope;
 use Behat\Mink\Exception\ExpectationException;
@@ -379,26 +379,17 @@ EOF;
     }
 
     /**
-     * Execute.
+     * Helper function to execute api in a given context.
      *
-     * @param string $contextapi context in which api is defined.
-     * @param array $params list of params to pass.
+     * @param array|string $contextapi context in which api is defined.
+     * @param mixed $params list of params to pass or a single parameter
      */
-    protected function execute($contextapi, $params = []) {
+    protected function execute(array|string $contextapi, mixed $params = []): void {
         global $CFG;
 
         // We allow usage of depricated behat steps for now.
         $CFG->behat_usedeprecated = true;
 
-        // If newer Moodle, use the correct version.
-        if ($CFG->branch >= 29) {
-            return parent::execute($contextapi, $params);
-        }
-
-        // Backported for Moodle 27 and 28.
-        list($class, $method) = explode("::", $contextapi);
-        $object = behat_context_helper::get($class);
-        $object->setMinkParameter('base_url', $CFG->wwwroot);
-        return call_user_func_array([$object, $method], $params);
+        parent::execute($contextapi, $params);
     }
 }

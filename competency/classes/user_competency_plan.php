@@ -188,9 +188,7 @@ class user_competency_plan extends persistent {
                   JOIN {' . self::TABLE . '} ucp
                     ON ucp.competencyid = c.id
                    AND ucp.userid = :userid
-                 WHERE ucp.planid = :planid
-              ORDER BY ucp.sortorder ASC,
-                       ucp.id ASC';
+                 WHERE ucp.planid = :planid';
         $params = array('userid' => $userid, 'planid' => $planid);
 
         // IOMAD.  Set up the user's companyid.
@@ -198,11 +196,13 @@ class user_competency_plan extends persistent {
             $companyid = \iomad::get_my_companyid(\context_system::instance());
             $companyframeworks = \iomad::get_company_frameworkids($companyid);
             if (!empty($companyframeworks)) {
-                $sql .= " AND c.competencyframeworkid IN (" . implode(',', array_keys($companytemplates)) . ")";
+                $sql .= " AND c.competencyframeworkid IN (" . implode(',', array_keys($companyframeworks)) . ")";
             } else {
                 $sql .= " AND 1 = 2";
             }
         }
+
+        $sql .= ' ORDER BY ucp.sortorder ASC, ucp.id ASC';
 
         $results = $DB->get_recordset_sql($sql, $params);
         $instances = array();

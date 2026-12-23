@@ -603,8 +603,15 @@ function has_capability($capability, context $context, $user = null, $doanything
  * @return boolean true if the user has any of these capabilities. Otherwise false.
  */
 function has_any_capability(array $capabilities, context $context, $user = null, $doanything = true) {
+    global $USER;
+
+    // IOMAD - The company restrictions can only be checked for the current user.
+    $userid = is_object($user) ? $user->id : $user;
+    $iscurrentuser = $userid === null || $userid == $USER->id;
+
     foreach ($capabilities as $capability) {
-        if (iomad::has_capability($capability, $context)) {
+        if (has_capability($capability, $context, $user, $doanything) &&
+                (!$iscurrentuser || iomad::has_capability($capability, $context))) {
             return true;
         }
     }
@@ -4627,7 +4634,7 @@ function role_get_name(stdClass $role, $context = null, $rolenamedisplay = ROLEN
             case 'guest':           $original = get_string('guest'); break;
             case 'user':            $original = get_string('authenticateduser'); break;
             case 'frontpage':       $original = get_string('frontpageuser', 'role'); break;
-            case 'companymanager':           $original = get_string('companymanager_role', 'block_iomad_company_manager'); break;
+            case 'companymanager':           $original = get_string('companymanager_role', 'block_iomad_company_admin'); break;
             case 'companydepartmentmanager': $original = get_string('companydepartmentmanager_role', 'block_iomad_company_admin'); break;
             case 'companycourseeditor':      $original = get_string('companycourseeditor_role', 'block_iomad_company_admin'); break;
             case 'companycoursenoneditor':   $original = get_string('companycoursenoneditor_role', 'block_iomad_company_admin'); break;
@@ -4688,7 +4695,7 @@ function role_get_description(stdClass $role) {
         case 'guest':           return get_string('guestdescription');
         case 'user':            return get_string('authenticateduserdescription');
         case 'frontpage':       return get_string('frontpageuserdescription', 'role');
-        case 'companymanager':           return get_string('companymanager_role', 'block_iomad_company_manager');
+        case 'companymanager':           return get_string('companymanager_role', 'block_iomad_company_admin');
         case 'companydepartmentmanager': return get_string('companydepartmentmanager_role', 'block_iomad_company_admin');
         case 'companycourseeditor':      return get_string('companycourseeditor_role', 'block_iomad_company_admin');
         case 'companycoursenoneditor':   return get_string('companycoursenoneditor_role', 'block_iomad_company_admin');

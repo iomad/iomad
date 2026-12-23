@@ -150,3 +150,6 @@ $string['waitinglistlength'] = 'Waiting list length';
 $string['waitlist'] = 'Mark as waiting to attend';
 $string['youareattending'] = 'You are booked as attending';
 $string['youarewaiting'] = 'You are waiting for an available space';
+
+// Privacy.
+$string['privacy:metadata:trainingeventid:booking_notes'] = 'The notes given with the booking';

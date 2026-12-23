@@ -215,3 +215,10 @@ $string['viewiomadcertificateviews'] = 'View {$a} issued certificates';
 $string['viewtranscript'] = 'View Certificates';
 $string['watermark'] = 'Watermark';
 
+// Privacy.
+$string['privacy:metadata:issues'] = 'The certificates issued to the users';
+$string['privacy:metadata:issues:code'] = 'The code used to verify the certificate';
+$string['privacy:metadata:issues:iomadcertificateid'] = 'The ID of the certificate activity';
+$string['privacy:metadata:issues:timecreated'] = 'The time the certificate was issued';
+$string['privacy:metadata:issues:userid'] = 'The ID of the user the certificate was issued to';
+$string['privacy:metadata:files'] = 'The PDF files of the certificates issued to the users';

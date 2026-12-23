@@ -23,3 +23,6 @@
  */
 
 $string['filtername'] = 'IOMAD';
+
+// Privacy.
+$string['privacy:metadata'] = 'The IOMAD filter does not store any personal data.';

@@ -177,7 +177,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 

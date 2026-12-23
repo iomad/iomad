@@ -485,7 +485,7 @@ class competency_framework extends persistent {
     public static function can_manage_context($context) {
         $companyid = \iomad::get_my_companyid(\context_system::instance(), false);
         return \iomad::has_capability('moodle/competency:competencymanage', $context) ||
-                \iomad::has_capability('moodle/competency:competencymanage', \core\context\company::instance($companyid));
+                ($companyid > 0 && \iomad::has_capability('moodle/competency:competencymanage', \core\context\company::instance($companyid)));
     }
 
     /**
@@ -506,7 +506,7 @@ class competency_framework extends persistent {
     public static function can_read_context($context) {
         $companyid = \iomad::get_my_companyid(\context_system::instance(), false);
         return \iomad::has_capability('moodle/competency:competencyview', $context) || self::can_manage_context($context) ||
-               \iomad::has_capability('moodle/competency:competencyview', \core\context\company::instance($companyid));
+                ($companyid > 0 && \iomad::has_capability('moodle/competency:competencyview', \core\context\company::instance($companyid)));
     }
 
 }
