@@ -36,6 +36,30 @@ require_once($CFG->dirroot . '/blocks/iomad_company_admin/lib/framework_selector
  */
 
 abstract class company_moodleform extends moodleform {
+    /**
+     * Add the short name after each course of a menu, so that courses
+     * with the same full name in several companies can be told apart.
+     *
+     * @param array $courses course names, by course id
+     * @return array
+     */
+    public static function add_course_shortnames(array $courses): array {
+        global $DB;
+
+        $shortnames = [];
+        // The key 0 is not a course: it holds the default entry.
+        foreach (array_chunk(array_diff(array_keys($courses), [0]), 1000) as $courseids) {
+            [$insql, $params] = $DB->get_in_or_equal($courseids);
+            $shortnames += $DB->get_records_select_menu('course', "id $insql", $params, '', 'id, shortname');
+        }
+        foreach ($shortnames as $courseid => $shortname) {
+            // The menu names are already formatted.
+            $courses[$courseid] .= ' (' . format_string($shortname, true, 1) . ')';
+        }
+
+        return $courses;
+    }
+
     protected $selectedcompany = 0;
 
     public function add_company_selector ($required=true) {
